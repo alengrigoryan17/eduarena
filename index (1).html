@@ -1,0 +1,1096 @@
+<!DOCTYPE html>
+<html lang="hy">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="google-site-verification" content="vi8LX00xITo1qOC1jJYMrmVQRkmEaa1isrPMu44voiI" />
+  <title>EduArena — Կրթական վիկտորինաների հարթակ</title>
+  <!-- QR Code գրադարան իրական աշխատող QR կոդի համար -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <!-- Confetti / փուչիկներ հաղթողի համար -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  <!-- EmailJS գրադարան իրական Email հաստատման նամակ ուղարկելու համար -->
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+  <style>
+    :root {
+      --primary: #1d4ed8;
+      --primary-light: #3b82f6;
+      --primary-dark: #1e3a8a;
+      --accent: #06b6d4;
+      --card-bg: rgba(255, 255, 255, 0.95);
+      --text: #0f172a;
+      --muted: #475569;
+      --danger: #ef4444;
+      --success: #10b981;
+      --warning: #f59e0b;
+    }
+
+    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      transition: background 0.6s ease;
+      background-size: cover;
+      background-position: center;
+      overflow-x: hidden;
+    }
+
+    /* Սեզոնային և հետաքրքիր ֆոններ */
+    body.theme-default { background: linear-gradient(135deg, #0f172a, #1d4ed8, #06b6d4); }
+    body.theme-winter  { background: linear-gradient(135deg, #e0f2fe, #7dd3fc, #1e40af); }
+    body.theme-spring  { background: linear-gradient(135deg, #ecfccb, #6ee7b7, #0284c7); }
+    body.theme-summer  { background: linear-gradient(135deg, #fef08a, #38bdf8, #1d4ed8); }
+    body.theme-autumn  { background: linear-gradient(135deg, #fed7aa, #fb923c, #1e3a8a); }
+    body.theme-space   { background: linear-gradient(135deg, #020617, #1e1b4b, #1d4ed8); }
+
+    /* Անիմացիոն լողացող գնդակներ հետևում */
+    .bg-bubbles {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .bubble {
+      position: absolute;
+      bottom: -100px;
+      background: rgba(255, 255, 255, 0.14);
+      border-radius: 50%;
+      animation: floatUp 14s infinite ease-in;
+    }
+    @keyframes floatUp {
+      0% { transform: translateY(0) scale(1); opacity: 0.7; }
+      100% { transform: translateY(-120vh) scale(1.3); opacity: 0; }
+    }
+
+    /* Վերևի մենյու */
+    header {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 24px;
+      background: rgba(15, 23, 42, 0.58);
+      backdrop-filter: blur(12px);
+      color: #fff;
+      border-bottom: 1px solid rgba(255,255,255,0.15);
+    }
+    .logo {
+      font-size: 1.55rem;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .logo span { color: #60a5fa; }
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    select, input, textarea, button {
+      font-size: 0.93rem;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      padding: 8px 12px;
+      outline: none;
+      transition: 0.2s ease;
+    }
+    button {
+      cursor: pointer;
+      font-weight: 600;
+      border: none;
+      background: var(--primary);
+      color: #fff;
+    }
+    button:hover { transform: translateY(-1px); background: var(--primary-dark); }
+    button.secondary { background: #e2e8f0; color: var(--text); }
+    button.secondary:hover { background: #cbd5e1; }
+    button.danger { background: var(--danger); }
+    button.success { background: var(--success); }
+    button.warning { background: var(--warning); color: #0f172a; }
+    button.outline {
+      background: transparent;
+      border: 1px solid rgba(255,255,255,0.5);
+      color: #fff;
+    }
+    button.outline:hover { background: rgba(255,255,255,0.15); }
+
+    .container {
+      position: relative;
+      z-index: 5;
+      max-width: 1080px;
+      margin: 28px auto;
+      padding: 0 16px 60px;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: 20px;
+      padding: 26px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.2);
+      margin-bottom: 20px;
+      animation: fadeIn 0.35s ease;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .hidden { display: none !important; }
+
+    /* Գլխավոր Join էջ */
+    .hero-join {
+      max-width: 480px;
+      margin: 44px auto;
+      text-align: center;
+      padding: 36px 28px;
+    }
+    .hero-join h1 { margin-top: 0; font-size: 2rem; color: var(--primary-dark); }
+    .join-input {
+      width: 100%;
+      text-align: center;
+      font-size: 1.5rem;
+      letter-spacing: 5px;
+      font-weight: 800;
+      padding: 14px;
+      margin: 12px 0;
+      border: 2px solid var(--primary-light);
+    }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+
+    .avatar-row { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 12px 0; }
+    .avatar-opt {
+      font-size: 1.7rem;
+      padding: 6px 10px;
+      border-radius: 12px;
+      border: 2px solid transparent;
+      background: #f1f5f9;
+      cursor: pointer;
+    }
+    .avatar-opt.selected { border-color: var(--primary); background: #dbeafe; transform: scale(1.1); }
+
+    .quiz-item {
+      border: 1px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 16px;
+      background: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: #dbeafe;
+      color: var(--primary-dark);
+    }
+    .badge.private { background: #fee2e2; color: #991b1b; }
+    .badge.public { background: #d1fae5; color: #065f46; }
+
+    .q-box {
+      border: 1px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 14px;
+      background: #f8fafc;
+      margin-bottom: 14px;
+    }
+    .option-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+    @media (max-width: 600px) { .option-grid { grid-template-columns: 1fr; } }
+
+    .play-opt {
+      padding: 18px;
+      font-size: 1.05rem;
+      border-radius: 14px;
+      color: #fff;
+      font-weight: 700;
+      text-align: center;
+    }
+    .opt-0 { background: #1d4ed8; }
+    .opt-1 { background: #0284c7; }
+    .opt-2 { background: #0d9488; }
+    .opt-3 { background: #4338ca; }
+
+    .timer-bar {
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 12px 0;
+    }
+    .timer-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #06b6d4, #1d4ed8);
+      width: 100%;
+      transition: width 1s linear;
+    }
+
+    /* Պատվանդան (1-ին, 2-րդ, 3-րդ տեղեր) */
+    .podium {
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 16px;
+      margin: 28px 0;
+      min-height: 220px;
+    }
+    .podium-place {
+      width: 140px;
+      text-align: center;
+      border-radius: 16px 16px 0 0;
+      padding: 14px 8px;
+      color: #fff;
+      font-weight: 700;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.18);
+    }
+    .p1 { height: 190px; background: linear-gradient(180deg, #facc15, #ca8a04); color: #0f172a; }
+    .p2 { height: 145px; background: linear-gradient(180deg, #cbd5e1, #64748b); }
+    .p3 { height: 115px; background: linear-gradient(180deg, #fdba74, #c2410c); }
+
+    /* Modal պատուհան */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      padding: 16px;
+    }
+    .modal {
+      background: #fff;
+      border-radius: 20px;
+      padding: 26px;
+      max-width: 440px;
+      width: 100%;
+      box-shadow: 0 25px 50px rgba(0,0,0,0.3);
+      text-align: center;
+    }
+    #qrcode { display: flex; justify-content: center; margin: 16px 0; }
+    .profile-pic { width: 72px; height: 72px; border-radius: 50%; object-fit: cover; border: 3px solid var(--primary); }
+
+    .sim-mail-box {
+      margin-top: 12px;
+      padding: 12px;
+      background: #f8fafc;
+      border: 1px dashed #3b82f6;
+      border-radius: 12px;
+      text-align: left;
+      font-size: 0.88rem;
+    }
+  </style>
+</head>
+<body class="theme-default">
+
+  <div class="bg-bubbles" id="bubbles"></div>
+
+  <header>
+    <div class="logo" onclick="showView('home')">⚡ Edu<span>Arena</span></div>
+    <div class="nav-actions">
+      <!-- Սիմուլյացիայի փոխարկիչ՝ QR և Email հոսքը փորձելու համար -->
+      <button class="outline" onclick="toggleSimMode()" id="simModeBtn">🧪 Սիմուլյացիա՝ ՄԻԱՑՎԱԾ</button>
+      <!-- Լեզվի ընտրություն -->
+      <select id="langSelect" onchange="setLanguage(this.value)">
+        <option value="hy">Հայերեն</option>
+        <option value="ru">Русский</option>
+        <option value="en">English</option>
+      </select>
+      <!-- Ֆոնի ընտրություն -->
+      <select id="themeSelect" onchange="setTheme(this.value)">
+        <option value="theme-default">Կապույտ</option>
+        <option value="theme-winter">Ձմեռ</option>
+        <option value="theme-spring">Գարուն</option>
+        <option value="theme-summer">Ամառ</option>
+        <option value="theme-autumn">Աշուն</option>
+        <option value="theme-space">Տիեզերք</option>
+      </select>
+      <!-- Երաժշտության ընտրություն -->
+      <select id="musicTrackSelect" onchange="changeTrack(this.value)">
+        <option value="battle">⚔️ Մարտական</option>
+        <option value="synth">⚡ Էլեկտրո</option>
+        <option value="chill">🌊 Հանգիստ</option>
+        <option value="arcade">🕹️ Արկադային</option>
+      </select>
+      <button class="outline" onclick="toggleMusic()" id="musicBtn">🎵 Միացնել երգը</button>
+      <button class="outline hidden" id="dashNavBtn" onclick="showView('dashboard')" data-i18n="nav_dashboard">Իմ Արենան</button>
+      <button class="outline" id="authNavBtn" onclick="showView('auth')" data-i18n="nav_login">Մուտք / Գրանցում</button>
+      <button class="outline" onclick="showView('admin')" data-i18n="nav_admin">Ադմին</button>
+      <button class="danger hidden" id="logoutBtn" onclick="logout()" data-i18n="nav_logout">Դուրս գալ</button>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- 1. ԳԼԽԱՎՈՐ JOIN ԷՋ (մաքուր, առանց ավելորդ տեքստի) -->
+    <section id="view-home" class="card hero-join">
+      <h1 data-i18n="join_title">Միացիր խաղին</h1>
+      <input type="text" id="joinCodeInput" class="join-input" maxlength="6" placeholder="000000" />
+      <button style="width:100%; padding:14px; font-size:1.1rem;" onclick="openNicknameModal()" data-i18n="join_btn">Միանալ</button>
+      <div style="margin-top:18px; display:flex; gap:8px; flex-direction:column;">
+        <button class="secondary" style="width:100%;" onclick="showView('public')" data-i18n="public_quizzes">Հրապարակված խաղեր</button>
+        <button class="secondary" id="simQrPreviewBtn" style="width:100%;" onclick="previewSimQR()">📱 Տեսնել QR սիմուլյացիան</button>
+      </div>
+    </section>
+
+    <!-- 2. ՄՈՒՏՔ ԵՎ ԳՐԱՆՑՈՒՄ (Login / Sign Up + Email կոդ) -->
+    <section id="view-auth" class="card hidden" style="max-width:520px; margin:20px auto;">
+      <div style="display:flex; gap:10px; margin-bottom:18px;">
+        <button style="flex:1;" id="tabLogin" onclick="switchAuthTab('login')" data-i18n="tab_login">Մուտք գործել</button>
+        <button class="secondary" style="flex:1;" id="tabSignup" onclick="switchAuthTab('signup')" data-i18n="tab_signup">Գրանցվել</button>
+      </div>
+
+      <!-- Login Form -->
+      <div id="loginForm">
+        <label>Gmail / Email</label>
+        <input type="email" id="loginEmail" style="width:100%; margin:6px 0 12px;" placeholder="example@gmail.com" />
+        <label data-i18n="password">Գաղտնաբառ</label>
+        <input type="password" id="loginPass" style="width:100%; margin:6px 0 16px;" />
+        <button style="width:100%; padding:12px;" onclick="handleLogin()" data-i18n="tab_login">Մուտք գործել</button>
+      </div>
+
+      <!-- Signup Form -->
+      <div id="signupForm" class="hidden">
+        <label data-i18n="fullname">Անուն Ազգանուն</label>
+        <input type="text" id="regName" style="width:100%; margin:6px 0 12px;" />
+        <label>Gmail / Email</label>
+        <input type="email" id="regEmail" style="width:100%; margin:6px 0 12px;" placeholder="example@gmail.com" />
+        <label data-i18n="password">Գաղտնաբառ</label>
+        <input type="password" id="regPass" style="width:100%; margin:6px 0 14px;" />
+        <button style="width:100%; padding:12px;" onclick="sendVerifyCode()" id="sendCodeBtn" data-i18n="send_code">Ուղարկել հաստատման կոդ</button>
+
+        <div id="simMailPreview" class="sim-mail-box hidden">
+          <div><strong>📩 Սիմուլյացված նամակ (EmailJS նախադիտում)</strong></div>
+          <div id="simMailDetails" style="margin-top:4px; color:var(--muted);"></div>
+          <button class="secondary" style="margin-top:8px; padding:5px 10px; font-size:0.82rem;" onclick="fillSimCode()">Տեղադրել կոդը ավտոմատ</button>
+        </div>
+
+        <div id="verifyBox" class="hidden" style="margin-top:16px; padding:14px; background:#eff6ff; border-radius:12px;">
+          <p style="margin:0 0 8px; font-size:0.9rem; color:var(--primary-dark);">Մուտքագրիր 6-նիշ հաստատման կոդը։</p>
+          <input type="text" id="verifyCodeInput" placeholder="6-նիշ կոդ" style="width:100%; margin-bottom:10px;" />
+          <button class="success" style="width:100%;" onclick="confirmSignup()" data-i18n="confirm_reg">Հաստատել և գրանցվել</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. ՕԳՏԱՏԻՐՈՋ ՊՐՈՖԻԼ ԵՎ «ԻՄ ԱՐԵՆԱՆ» -->
+    <section id="view-dashboard" class="hidden">
+      <div class="card" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:16px;">
+        <div style="display:flex; align-items:center; gap:14px;">
+          <img id="profileImg" class="profile-pic" src="https://api.dicebear.com/7.x/bottts/svg?seed=EduArena" alt="Avatar" />
+          <div>
+            <h2 id="profileName" style="margin:0;">Օգտատեր</h2>
+            <p id="profileEmail" style="margin:4px 0; color:var(--muted);"></p>
+            <input type="file" accept="image/*" id="avatarUpload" onchange="changeProfilePic(event)" style="font-size:0.8rem; padding:4px;" />
+          </div>
+        </div>
+        <button class="success" style="padding:12px 20px;" onclick="openEditor()">+ <span data-i18n="create_quiz">Ստեղծել նոր խաղ</span></button>
+      </div>
+
+      <div class="card">
+        <h3 data-i18n="my_arena">Իմ Արենան (իմ խաղերը)</h3>
+        <div id="myQuizzesList" class="grid-3"></div>
+      </div>
+    </section>
+
+    <!-- 4. ՀՐԱՊԱՐԱԿՎԱԾ ԽԱՂԵՐԻ ԷՋ -->
+    <section id="view-public" class="card hidden">
+      <h2 data-i18n="public_quizzes">Հրապարակված խաղեր</h2>
+      <div id="publicQuizzesList" class="grid-3"></div>
+    </section>
+
+    <!-- 5. ԽԱՂԻ ՍՏԵՂԾՄԱՆ ԽՄԲԱԳԻՐ -->
+    <section id="view-editor" class="card hidden">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+        <h2 style="margin:0;" data-i18n="editor_title">Խաղի դիզայն և հարցեր</h2>
+        <button class="secondary" onclick="showView('dashboard')" data-i18n="back">Հետ</button>
+      </div>
+      <div class="grid-2" style="margin-bottom:14px;">
+        <div>
+          <label data-i18n="quiz_name">Խաղի անուն</label>
+          <input type="text" id="quizTitle" style="width:100%; margin-top:6px;" placeholder="Օրինակ՝ Պատմության վիկտորինա" />
+        </div>
+        <div>
+          <label data-i18n="visibility">Տեսանելիություն</label>
+          <select id="quizVisibility" style="width:100%; margin-top:6px;">
+            <option value="public" data-i18n="vis_public">Հրապարակել կայքում (բոլորը տեսնեն)</option>
+            <option value="private" data-i18n="vis_private">Չհրապարակել (միայն հղումով/կոդով)</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="questionsContainer"></div>
+
+      <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:16px;">
+        <button class="secondary" onclick="addQuestionBlock('choice')">+ Նշովի հարց</button>
+        <button class="secondary" onclick="addQuestionBlock('text')">+ Գրովի հարց</button>
+        <button class="secondary" onclick="addQuestionBlock('media')">+ Վիդեո / Նկար հարց</button>
+        <button class="success" style="margin-left:auto; padding:12px 24px;" onclick="saveQuiz()" data-i18n="save_quiz">Պահպանել խաղը</button>
+      </div>
+    </section>
+
+    <!-- 6. ԽԱՂԻ ԸՆԹԱՑՔ (PLAY VIEW) -->
+    <section id="view-play" class="card hidden" style="max-width:760px; margin:20px auto; text-align:center;">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <span id="playPlayerBadge" class="badge"></span>
+        <span id="playProgress" style="font-weight:700;">1 / 1</span>
+        <span id="playScore" class="badge">0 միավոր</span>
+      </div>
+      <div class="timer-bar"><div class="timer-fill" id="timerFill"></div></div>
+      <h2 id="playQuestionText" style="margin:18px 0;"></h2>
+      <div id="playMediaBox" style="margin:12px 0;"></div>
+      <div id="playAnswerArea"></div>
+    </section>
+
+    <!-- 7. ԱՐԴՅՈՒՆՔՆԵՐ ԵՎ ՊԱՏՎԱՆԴԱՆ -->
+    <section id="view-results" class="card hidden" style="text-align:center;">
+      <h1 data-i18n="results_title">Խաղն ավարտվեց 🎉</h1>
+      <div class="podium" id="podiumBox"></div>
+      <button onclick="showView('home')" style="padding:12px 26px;" data-i18n="back_home">Վերադառնալ գլխավոր էջ</button>
+    </section>
+
+    <!-- 8. ԱԴՄԻՆԻՍՏՐԱՏՈՐԻ ԲԱԺԻՆ -->
+    <section id="view-admin" class="card hidden">
+      <div id="adminLoginBox" style="max-width:380px; margin:0 auto; text-align:center;">
+        <h2 data-i18n="admin_panel">Ադմինիստրատորի մուտք</h2>
+        <input type="text" id="adminUser" placeholder="Անուն" style="width:100%; margin:8px 0;" />
+        <input type="password" id="adminPass" placeholder="Գաղտնաբառ" style="width:100%; margin:8px 0 14px;" />
+        <button style="width:100%;" onclick="loginAdmin()" data-i18n="tab_login">Մուտք գործել</button>
+      </div>
+      <div id="adminContent" class="hidden">
+        <h2>Ադմինիստրատորի վահանակ</h2>
+        <div id="adminStats" class="grid-3" style="margin-bottom:18px;"></div>
+        <h3>Բոլոր խաղերը</h3>
+        <div id="adminQuizList" class="grid-3"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MODAL: ՆԻՔՆԵՅՄ ԵՎ ԱՎԱՏԱՐ -->
+  <div id="nicknameModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <h2 data-i18n="nick_title">Մուտքագրիր քո անունը / նիքնեյմը</h2>
+      <input type="text" id="playerNickInput" placeholder="Անուն Ազգանուն" style="width:100%; margin:10px 0;" />
+      <p style="margin:6px 0; font-size:0.9rem; color:var(--muted);">Ընտրիր ավատար</p>
+      <div class="avatar-row" id="avatarPicker"></div>
+      <div style="display:flex; gap:10px; margin-top:16px;">
+        <button class="secondary" style="flex:1;" onclick="closeModal('nicknameModal')">Չեղարկել</button>
+        <button class="success" style="flex:1;" onclick="startGameFromJoin()">Սկսել խաղը</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: QR ԿՈԴ -->
+  <div id="qrModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <h3>Միանալ QR կոդով</h3>
+      <p>Խաղի կոդը՝ <strong id="qrJoinCode" style="font-size:1.4rem; color:var(--primary);"></strong></p>
+      <div id="qrcode"></div>
+      <p id="qrTargetUrl" style="font-size:0.78rem; color:var(--muted); word-break:break-all;"></p>
+      <button class="secondary" style="width:100%; margin-top:10px;" onclick="closeModal('qrModal')">Փակել</button>
+    </div>
+  </div>
+
+  <!-- MODAL: ՀՐԱՊԱՐԱԿՄԱՆ ՀԱՐՑՈՒՄ -->
+  <div id="publishModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <h3>Խաղը պահպանվեց։</h3>
+      <p>Ցանկանու՞մ ես հրապարակել կայքում, որպեսզի բոլորը տեսնեն։</p>
+      <div style="display:flex; gap:10px; margin-top:18px;">
+        <button class="success" style="flex:1;" onclick="setLastQuizVisibility('public')">Այո, հրապարակել</button>
+        <button class="secondary" style="flex:1;" onclick="setLastQuizVisibility('private')">Ոչ, թողնել փակ</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ========= EMAILJS ԿԱՐԳԱՎՈՐՈՒՄ (ԻՐԱԿԱՆ ՆԱՄԱԿՆԵՐԻ ՀԱՄԱՐ) ========= */
+    const EMAILJS_PUBLIC_KEY = "YOUR_PUBLIC_KEY";
+    const EMAILJS_SERVICE_ID = "YOUR_SERVICE_ID";
+    const EMAILJS_TEMPLATE_ID = "YOUR_TEMPLATE_ID";
+
+    if (typeof emailjs !== 'undefined' && EMAILJS_PUBLIC_KEY !== "YOUR_PUBLIC_KEY") {
+      emailjs.init(EMAILJS_PUBLIC_KEY);
+    }
+
+    /* ========= ՍԻՄՈՒԼՅԱՑԻԱՅԻ ՌԵԺԻՄ ========= */
+    let simMode = true;
+    function toggleSimMode() {
+      simMode = !simMode;
+      const btn = document.getElementById('simModeBtn');
+      btn.textContent = simMode ? '🧪 Սիմուլյացիա՝ ՄԻԱՑՎԱԾ' : '🌐 Սիմուլյացիա՝ ԱՆՋԱՏՎԱԾ';
+      document.getElementById('simQrPreviewBtn').classList.toggle('hidden', !simMode);
+    }
+
+    function previewSimQR() {
+      const sampleCode = quizzes.length > 0 ? quizzes[0].id : '849201';
+      openQR(sampleCode);
+    }
+
+    /* ========= 1. ԼԵԶՈՒՆԵՐ ========= */
+    const i18n = {
+      hy: {
+        nav_dashboard: "Իմ Արենան", nav_login: "Մուտք / Գրանցում", nav_admin: "Ադմին", nav_logout: "Դուրս գալ",
+        join_title: "Միացիր խաղին", join_btn: "Միանալ", public_quizzes: "Հրապարակված խաղեր",
+        tab_login: "Մուտք գործել", tab_signup: "Գրանցվել", password: "Գաղտնաբառ", fullname: "Անուն Ազգանուն",
+        send_code: "Ուղարկել հաստատման կոդ", confirm_reg: "Հաստատել և գրանցվել",
+        create_quiz: "Ստեղծել նոր խաղ", my_arena: "Իմ Արենան (իմ խաղերը)", editor_title: "Խաղի դիզայն և հարցեր",
+        back: "Հետ", quiz_name: "Խաղի անուն", visibility: "Տեսանելիություն",
+        vis_public: "Հրապարակել կայքում", vis_private: "Չհրապարակել", save_quiz: "Պահպանել խաղը",
+        results_title: "Խաղն ավարտվեց 🎉", back_home: "Վերադառնալ գլխավոր էջ",
+        admin_panel: "Ադմինիստրատորի մուտք", nick_title: "Մուտքագրիր քո անունը / նիքնեյմը"
+      },
+      ru: {
+        nav_dashboard: "Моя Арена", nav_login: "Вход / Регистрация", nav_admin: "Админ", nav_logout: "Выйти",
+        join_title: "Присоединиться к игре", join_btn: "Войти", public_quizzes: "Опубликованные игры",
+        tab_login: "Войти", tab_signup: "Регистрация", password: "Пароль", fullname: "Имя Фамилия",
+        send_code: "Отправить код", confirm_reg: "Подтвердить и войти",
+        create_quiz: "Создать игру", my_arena: "Моя Арена (мои игры)", editor_title: "Дизайн и вопросы игры",
+        back: "Назад", quiz_name: "Название игры", visibility: "Видимость",
+        vis_public: "Опубликовать на сайте", vis_private: "Не публиковать", save_quiz: "Сохранить игру",
+        results_title: "Игра завершена 🎉", back_home: "На главную",
+        admin_panel: "Вход администратора", nick_title: "Введите ваш никнейм"
+      },
+      en: {
+        nav_dashboard: "My Arena", nav_login: "Login / Sign Up", nav_admin: "Admin", nav_logout: "Logout",
+        join_title: "Join a Game", join_btn: "Join", public_quizzes: "Public Quizzes",
+        tab_login: "Login", tab_signup: "Sign Up", password: "Password", fullname: "Full Name",
+        send_code: "Send Verification Code", confirm_reg: "Confirm & Sign Up",
+        create_quiz: "Create New Game", my_arena: "My Arena (my games)", editor_title: "Game Design & Questions",
+        back: "Back", quiz_name: "Game Title", visibility: "Visibility",
+        vis_public: "Publish publicly", vis_private: "Keep private", save_quiz: "Save Game",
+        results_title: "Game Over 🎉", back_home: "Back to Home",
+        admin_panel: "Admin Login", nick_title: "Enter your nickname"
+      }
+    };
+
+    function setLanguage(lang) {
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (i18n[lang][key]) el.textContent = i18n[lang][key];
+      });
+    }
+
+    function setTheme(theme) {
+      document.body.className = theme;
+    }
+
+    /* ========= 2. ԲԱԶՄԱԶԱՆ ԵՐԱԺՇՏՈՒԹՅՈՒՆ (4 տարբեր մեղեդի) ========= */
+    const tracks = {
+      battle: { tempo: 220, type: 'sawtooth', notes: [220, 261.63, 293.66, 329.63, 293.66, 261.63, 392, 329.63] },
+      synth:  { tempo: 200, type: 'square',   notes: [329.63, 392, 493.88, 523.25, 493.88, 392, 329.63, 261.63] },
+      chill:  { tempo: 420, type: 'sine',     notes: [261.63, 329.63, 392, 440, 392, 329.63] },
+      arcade: { tempo: 180, type: 'triangle', notes: [523.25, 659.25, 783.99, 659.25, 587.33, 659.25, 523.25] }
+    };
+    let currentTrackKey = 'battle', audioCtx = null, musicTimer = null, isMusicPlaying = false;
+
+    function changeTrack(key) {
+      currentTrackKey = key;
+      if (isMusicPlaying) {
+        clearInterval(musicTimer);
+        startMusicLoop();
+      }
+    }
+
+    function startMusicLoop() {
+      const t = tracks[currentTrackKey];
+      let step = 0;
+      musicTimer = setInterval(() => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = t.type;
+        osc.frequency.setValueAtTime(t.notes[step % t.notes.length], audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + (t.tempo / 1000) * 0.9);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + (t.tempo / 1000));
+        step++;
+      }, t.tempo);
+    }
+
+    function toggleMusic() {
+      const btn = document.getElementById('musicBtn');
+      if (isMusicPlaying) {
+        clearInterval(musicTimer);
+        isMusicPlaying = false;
+        btn.textContent = '🎵 Միացնել երգը';
+        return;
+      }
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      isMusicPlaying = true;
+      btn.textContent = '🔇 Անջատել';
+      startMusicLoop();
+    }
+
+    /* ========= 3. ԱՆԻՄԱՑԻՈՆ ՖՈՆԻ ԳՆԴԱԿՆԵՐ ========= */
+    const bubblesEl = document.getElementById('bubbles');
+    for (let i = 0; i < 14; i++) {
+      const b = document.createElement('div');
+      b.className = 'bubble';
+      const size = Math.random() * 60 + 20;
+      b.style.width = size + 'px';
+      b.style.height = size + 'px';
+      b.style.left = Math.random() * 100 + '%';
+      b.style.animationDuration = (Math.random() * 10 + 8) + 's';
+      b.style.animationDelay = Math.random() * 5 + 's';
+      bubblesEl.appendChild(b);
+    }
+
+    /* ========= 4. ՏՎՅԱԼՆԵՐԻ ՊԱՀՊԱՆՈՒՄ ========= */
+    let users = JSON.parse(localStorage.getItem('ea_users') || '[]');
+    let quizzes = JSON.parse(localStorage.getItem('ea_quizzes') || '[]');
+    let currentUser = JSON.parse(localStorage.getItem('ea_current') || 'null');
+
+    function saveData() {
+      localStorage.setItem('ea_users', JSON.stringify(users));
+      localStorage.setItem('ea_quizzes', JSON.stringify(quizzes));
+      localStorage.setItem('ea_current', JSON.stringify(currentUser));
+    }
+
+    /* ========= 5. ՆԱՎԻԳԱՑԻԱ ========= */
+    function showView(name) {
+      document.querySelectorAll('main > section').forEach(s => s.classList.add('hidden'));
+      document.getElementById('view-' + name).classList.remove('hidden');
+      if (name === 'dashboard') renderDashboard();
+      if (name === 'public') renderPublicQuizzes();
+    }
+
+    function updateNav() {
+      const logged = !!currentUser;
+      document.getElementById('dashNavBtn').classList.toggle('hidden', !logged);
+      document.getElementById('logoutBtn').classList.toggle('hidden', !logged);
+      document.getElementById('authNavBtn').classList.toggle('hidden', logged);
+    }
+
+    /* ========= 6. ՄՈՒՏՔ / ԳՐԱՆՑՈՒՄ (EMAILJS + ՍԻՄՈՒԼՅԱՑԻԱ) ========= */
+    let tempRegCode = '';
+    function switchAuthTab(tab) {
+      document.getElementById('loginForm').classList.toggle('hidden', tab !== 'login');
+      document.getElementById('signupForm').classList.toggle('hidden', tab !== 'signup');
+      document.getElementById('tabLogin').classList.toggle('secondary', tab !== 'login');
+      document.getElementById('tabSignup').classList.toggle('secondary', tab !== 'signup');
+    }
+
+    function sendVerifyCode() {
+      const email = document.getElementById('regEmail').value.trim();
+      const name = document.getElementById('regName').value.trim() || 'Օգտատեր';
+      if (!email) return alert('Մուտքագրիր քո Gmail / Email հասցեն։');
+
+      tempRegCode = Math.floor(100000 + Math.random() * 900000).toString();
+
+      if (simMode || EMAILJS_PUBLIC_KEY === "YOUR_PUBLIC_KEY") {
+        document.getElementById('simMailDetails').innerHTML =
+          `Հասցեատեր՝ <b>${email}</b><br>Թեմա՝ EduArena հաստատման կոդ<br>Կոդ՝ <b>${tempRegCode}</b>`;
+        document.getElementById('simMailPreview').classList.remove('hidden');
+        document.getElementById('verifyBox').classList.remove('hidden');
+        return;
+      }
+
+      const btn = document.getElementById('sendCodeBtn');
+      btn.disabled = true;
+      btn.textContent = 'Ուղարկվում է...';
+
+      emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
+        to_email: email,
+        to_name: name,
+        verify_code: tempRegCode
+      }).then(() => {
+        btn.disabled = false;
+        btn.textContent = 'Կոդը կրկին ուղարկել';
+        document.getElementById('verifyBox').classList.remove('hidden');
+      }).catch((err) => {
+        btn.disabled = false;
+        btn.textContent = 'Ուղարկել հաստատման կոդ';
+        alert('Չհաջողվեց նամակն ուղարկել։ Ստուգիր EmailJS կարգավորումները։');
+        console.error(err);
+      });
+    }
+
+    function fillSimCode() {
+      document.getElementById('verifyCodeInput').value = tempRegCode;
+    }
+
+    function confirmSignup() {
+      const entered = document.getElementById('verifyCodeInput').value.trim();
+      if (!tempRegCode || entered !== tempRegCode) return alert('Սխալ հաստատման կոդ։');
+      const name = document.getElementById('regName').value.trim() || 'Օգտատեր';
+      const email = document.getElementById('regEmail').value.trim();
+      const pass = document.getElementById('regPass').value;
+      const user = { name, email, pass, avatar: 'https://api.dicebear.com/7.x/bottts/svg?seed=' + encodeURIComponent(name) };
+      users.push(user);
+      currentUser = user;
+      saveData();
+      updateNav();
+      showView('dashboard');
+    }
+
+    function handleLogin() {
+      const email = document.getElementById('loginEmail').value.trim();
+      const pass = document.getElementById('loginPass').value;
+      const found = users.find(u => u.email === email && u.pass === pass);
+      if (!found) return alert('Սխալ էլ. փոստ կամ գաղտնաբառ։');
+      currentUser = found;
+      saveData();
+      updateNav();
+      showView('dashboard');
+    }
+
+    function logout() {
+      currentUser = null;
+      saveData();
+      updateNav();
+      showView('home');
+    }
+
+    /* ========= 7. ՊՐՈՖԻԼ ԵՎ ԻՄ ԱՐԵՆԱՆ ========= */
+    function renderDashboard() {
+      if (!currentUser) return showView('auth');
+      document.getElementById('profileName').textContent = currentUser.name;
+      document.getElementById('profileEmail').textContent = currentUser.email;
+      document.getElementById('profileImg').src = currentUser.avatar;
+
+      const list = document.getElementById('myQuizzesList');
+      list.innerHTML = '';
+      const mine = quizzes.filter(q => q.owner === currentUser.email);
+      if (mine.length === 0) {
+        list.innerHTML = '<p style="color:var(--muted);">Դեռ խաղեր չունես։ Սեղմիր «Ստեղծել նոր խաղ»։</p>';
+        return;
+      }
+      mine.forEach(q => {
+        const div = document.createElement('div');
+        div.className = 'quiz-item';
+        div.innerHTML = `
+          <div>
+            <span class="badge ${q.visibility}">${q.visibility === 'public' ? 'Հրապարակված' : 'Փակ'}</span>
+            <span class="badge">Կոդ: ${q.id}</span>
+          </div>
+          <h4 style="margin:6px 0;">${q.title}</h4>
+          <small>${q.questions.length} հարց</small>
+          <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:6px;">
+            <button onclick="openQR('${q.id}')">QR կոդ</button>
+            <button class="success" onclick="launchByCode('${q.id}')">Խաղալ</button>
+          </div>
+        `;
+        list.appendChild(div);
+      });
+    }
+
+    function changeProfilePic(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        currentUser.avatar = reader.result;
+        document.getElementById('profileImg').src = reader.result;
+        saveData();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function renderPublicQuizzes() {
+      const list = document.getElementById('publicQuizzesList');
+      list.innerHTML = '';
+      const pub = quizzes.filter(q => q.visibility === 'public');
+      if (pub.length === 0) {
+        list.innerHTML = '<p style="color:var(--muted);">Դեռ հրապարակված խաղեր չկան։</p>';
+        return;
+      }
+      pub.forEach(q => {
+        const div = document.createElement('div');
+        div.className = 'quiz-item';
+        div.innerHTML = `
+          <span class="badge">Կոդ: ${q.id}</span>
+          <h4 style="margin:6px 0;">${q.title}</h4>
+          <small>${q.questions.length} հարց</small>
+          <div style="display:flex; gap:6px; margin-top:8px;">
+            <button onclick="openQR('${q.id}')">QR</button>
+            <button class="success" onclick="launchByCode('${q.id}')">Միանալ</button>
+          </div>
+        `;
+        list.appendChild(div);
+      });
+    }
+
+    /* ========= 8. ԽԱՂԻ ՍՏԵՂԾՈՒՄ ========= */
+    let lastCreatedQuizId = null;
+    function openEditor() {
+      document.getElementById('quizTitle').value = '';
+      document.getElementById('questionsContainer').innerHTML = '';
+      addQuestionBlock('choice');
+      showView('editor');
+    }
+
+    function addQuestionBlock(type) {
+      const box = document.createElement('div');
+      box.className = 'q-box';
+      box.dataset.type = type;
+      let extra = '';
+      if (type === 'choice') {
+        extra = `
+          <div class="grid-2" style="margin-top:8px;">
+            <input type="text" class="opt-in" placeholder="Տարբերակ 1" />
+            <input type="text" class="opt-in" placeholder="Տարբերակ 2" />
+            <input type="text" class="opt-in" placeholder="Տարբերակ 3" />
+            <input type="text" class="opt-in" placeholder="Տարբերակ 4" />
+          </div>
+          <label style="display:block; margin-top:8px;">Ճիշտ պատասխան՝
+            <select class="correct-in">
+              <option value="0">1-ին</option><option value="1">2-րդ</option>
+              <option value="2">3-րդ</option><option value="3">4-րդ</option>
+            </select>
+          </label>`;
+      } else if (type === 'text') {
+        extra = `<input type="text" class="text-ans-in" placeholder="Ճիշտ բառը կամ արտահայտությունը" style="width:100%; margin-top:8px;" />`;
+      } else {
+        extra = `
+          <input type="text" class="media-url-in" placeholder="Նկարի կամ YouTube հղում" style="width:100%; margin-top:8px;" />
+          <input type="text" class="text-ans-in" placeholder="Ճիշտ պատասխանը" style="width:100%; margin-top:8px;" />`;
+      }
+      box.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <strong>Հարց (${type === 'choice' ? 'Նշովի' : type === 'text' ? 'Գրովի' : 'Վիդեո/Նկար'})</strong>
+          <div>
+            <input type="number" class="time-in" value="15" min="5" max="120" style="width:70px;" /> վրկ
+            <button class="danger" onclick="this.closest('.q-box').remove()" style="padding:4px 10px;">X</button>
+          </div>
+        </div>
+        <input type="text" class="q-text-in" placeholder="Գրիր հարցը այստեղ..." style="width:100%;" />
+        ${extra}
+      `;
+      document.getElementById('questionsContainer').appendChild(box);
+    }
+
+    function saveQuiz() {
+      const title = document.getElementById('quizTitle').value.trim();
+      if (!title) return alert('Գրիր խաղի անունը։');
+      const blocks = document.querySelectorAll('#questionsContainer .q-box');
+      const questions = [];
+      blocks.forEach(b => {
+        const type = b.dataset.type;
+        const text = b.querySelector('.q-text-in').value.trim();
+        const time = parseInt(b.querySelector('.time-in').value, 10) || 15;
+        if (type === 'choice') {
+          const opts = Array.from(b.querySelectorAll('.opt-in')).map(i => i.value.trim() || '-');
+          const correct = parseInt(b.querySelector('.correct-in').value, 10);
+          questions.push({ type, text, time, options: opts, correct });
+        } else if (type === 'text') {
+          questions.push({ type, text, time, answer: b.querySelector('.text-ans-in').value.trim() });
+        } else {
+          questions.push({ type, text, time, media: b.querySelector('.media-url-in').value.trim(), answer: b.querySelector('.text-ans-in').value.trim() });
+        }
+      });
+      const id = Math.floor(100000 + Math.random() * 900000).toString();
+      lastCreatedQuizId = id;
+      quizzes.push({
+        id,
+        title,
+        owner: currentUser ? currentUser.email : 'guest',
+        visibility: document.getElementById('quizVisibility').value,
+        questions
+      });
+      saveData();
+      document.getElementById('publishModal').classList.remove('hidden');
+    }
+
+    function setLastQuizVisibility(vis) {
+      const q = quizzes.find(x => x.id === lastCreatedQuizId);
+      if (q) q.visibility = vis;
+      saveData();
+      closeModal('publishModal');
+      showView('dashboard');
+    }
+
+    /* ========= 9. QR ԿՈԴ ԵՎ ՄԻԱՆԱԼՈՒ ՄՈԴԱԼ ========= */
+    function openQR(code) {
+      document.getElementById('qrJoinCode').textContent = code;
+      const qrBox = document.getElementById('qrcode');
+      qrBox.innerHTML = '';
+      const base = (window.location.origin && window.location.origin !== 'null')
+        ? `${window.location.origin}${window.location.pathname}`
+        : 'https://eduarena.example.com/index.html';
+      const url = `${base}?join=${code}`;
+      document.getElementById('qrTargetUrl').textContent = url;
+      new QRCode(qrBox, { text: url, width: 180, height: 180 });
+      document.getElementById('qrModal').classList.remove('hidden');
+    }
+
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+    const avatars = ['🦊','🦁','🐼','🚀','🎓','⚡','🐬','🦄'];
+    let selectedAvatar = avatars[0];
+    const avatarPicker = document.getElementById('avatarPicker');
+    avatars.forEach((av, idx) => {
+      const span = document.createElement('span');
+      span.className = 'avatar-opt' + (idx === 0 ? ' selected' : '');
+      span.textContent = av;
+      span.onclick = () => {
+        document.querySelectorAll('.avatar-opt').forEach(a => a.classList.remove('selected'));
+        span.classList.add('selected');
+        selectedAvatar = av;
+      };
+      avatarPicker.appendChild(span);
+    });
+
+    let activeQuiz = null, currentQIndex = 0, score = 0, playerNick = '', qTimer = null;
+
+    function launchByCode(code) {
+      document.getElementById('joinCodeInput').value = code;
+      openNicknameModal();
+    }
+
+    function openNicknameModal() {
+      const code = document.getElementById('joinCodeInput').value.trim();
+      let found = quizzes.find(q => q.id === code);
+      if (!found && simMode && code) {
+        found = {
+          id: code,
+          title: 'Սիմուլյացիոն խաղ',
+          questions: [{ type: 'choice', text: 'Սիմուլյացիոն հարց՝ 2 + 2 = ?', time: 15, options: ['3', '4', '5', '6'], correct: 1 }]
+        };
+      }
+      if (!found) return alert('Այս կոդով խաղ չի գտնվել։');
+      activeQuiz = found;
+      document.getElementById('nicknameModal').classList.remove('hidden');
+    }
+
+    function startGameFromJoin() {
+      playerNick = document.getElementById('playerNickInput').value.trim() || 'Խաղացող';
+      closeModal('nicknameModal');
+      currentQIndex = 0;
+      score = 0;
+      showView('play');
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      clearInterval(qTimer);
+      if (currentQIndex >= activeQuiz.questions.length) return showResults();
+      const q = activeQuiz.questions[currentQIndex];
+      document.getElementById('playPlayerBadge').textContent = `${selectedAvatar} ${playerNick}`;
+      document.getElementById('playProgress').textContent = `${currentQIndex + 1} / ${activeQuiz.questions.length}`;
+      document.getElementById('playScore').textContent = `${score} միավոր`;
+      document.getElementById('playQuestionText').textContent = q.text;
+
+      const mediaBox = document.getElementById('playMediaBox');
+      mediaBox.innerHTML = '';
+      if (q.media) {
+        if (q.media.match(/\.(jpeg|jpg|gif|png|webp)$/i)) {
+          mediaBox.innerHTML = `<img src="${q.media}" style="max-height:220px; border-radius:12px;" />`;
+        } else {
+          mediaBox.innerHTML = `<a href="${q.media}" target="_blank" class="badge">Բացել վիդեոն / մեդիան</a>`;
+        }
+      }
+
+      const area = document.getElementById('playAnswerArea');
+      area.innerHTML = '';
+      if (q.type === 'choice') {
+        const grid = document.createElement('div');
+        grid.className = 'option-grid';
+        q.options.forEach((opt, i) => {
+          const btn = document.createElement('button');
+          btn.className = `play-opt opt-${i}`;
+          btn.textContent = opt;
+          btn.onclick = () => submitAnswer(i === q.correct);
+          grid.appendChild(btn);
+        });
+        area.appendChild(grid);
+      } else {
+        area.innerHTML = `
+          <input type="text" id="textPlayAns" placeholder="Գրիր պատասխանը..." style="width:100%; max-width:340px; margin:10px 0;" />
+          <br><button class="success" onclick="checkTextAns()">Հաստատել</button>
+        `;
+      }
+
+      let left = q.time || 15;
+      const fill = document.getElementById('timerFill');
+      fill.style.width = '100%';
+      qTimer = setInterval(() => {
+        left--;
+        fill.style.width = (left / (q.time || 15) * 100) + '%';
+        if (left <= 0) submitAnswer(false);
+      }, 1000);
+    }
+
+    function checkTextAns() {
+      const val = document.getElementById('textPlayAns').value.trim().toLowerCase();
+      const correct = (activeQuiz.questions[currentQIndex].answer || '').trim().toLowerCase();
+      submitAnswer(val === correct);
+    }
+
+    function submitAnswer(isCorrect) {
+      clearInterval(qTimer);
+      if (isCorrect) score += 100;
+      currentQIndex++;
+      renderQuestion();
+    }
+
+    function showResults() {
+      showView('results');
+      const podium = document.getElementById('podiumBox');
+      podium.innerHTML = `
+        <div class="podium-place p2">🥈 2-րդ<br>-<br>—</div>
+        <div class="podium-place p1">🥇 1-ին<br>${selectedAvatar} ${playerNick}<br>${score} մ</div>
+        <div class="podium-place p3">🥉 3-րդ<br>-<br>—</div>
+      `;
+      if (typeof confetti === 'function') {
+        confetti({ particleCount: 140, spread: 90, origin: { y: 0.6 } });
+      }
+    }
+
+    /* ========= 10. ԱԴՄԻՆԻՍՏՐԱՏՈՐ ========= */
+    function loginAdmin() {
+      const u = document.getElementById('adminUser').value.trim();
+      const p = document.getElementById('adminPass').value.trim();
+      if (u === 'Ալեն Գրիգորյան 2027' && p === 'admin 2027') {
+        document.getElementById('adminLoginBox').classList.add('hidden');
+        document.getElementById('adminContent').classList.remove('hidden');
+        document.getElementById('adminStats').innerHTML = `
+          <div class="quiz-item"><strong>Օգտատերեր</strong><h2>${users.length}</h2></div>
+          <div class="quiz-item"><strong>Խաղեր</strong><h2>${quizzes.length}</h2></div>
+          <div class="quiz-item"><strong>Հրապարակված</strong><h2>${quizzes.filter(q=>q.visibility==='public').length}</h2></div>
+        `;
+        const list = document.getElementById('adminQuizList');
+        list.innerHTML = '';
+        quizzes.forEach(q => {
+          const d = document.createElement('div');
+          d.className = 'quiz-item';
+          d.innerHTML = `<strong>${q.title}</strong><small>Կոդ: ${q.id}</small>
+            <button class="danger" onclick="deleteQuiz('${q.id}')">Ջնջել</button>`;
+          list.appendChild(d);
+        });
+      } else {
+        alert('Սխալ ադմին տվյալներ։');
+      }
+    }
+
+    function deleteQuiz(id) {
+      quizzes = quizzes.filter(q => q.id !== id);
+      saveData();
+      loginAdmin();
+    }
+
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('join')) {
+      document.getElementById('joinCodeInput').value = params.get('join');
+      openNicknameModal();
+    }
+    updateNav();
+  </script>
+</body>
+</html>
