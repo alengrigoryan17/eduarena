@@ -1,0 +1,2610 @@
+<!DOCTYPE html>
+<html lang="hy">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="google-site-verification" content="vi8LX00xITo1qOC1jJYMrmVQRkmEaa1isrPMu44voiI" />
+  <title>EduArena</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+  <style>
+    :root {
+      --primary: #1d4ed8;
+      --primary-light: #3b82f6;
+      --primary-dark: #1e3a8a;
+      --accent: #06b6d4;
+      --card-bg: rgba(255, 255, 255, 0.95);
+      --text: #0f172a;
+      --muted: #475569;
+      --danger: #ef4444;
+      --success: #10b981;
+      --warning: #f59e0b;
+    }
+
+    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      transition: background 0.6s ease;
+      background-size: cover;
+      background-position: center;
+      overflow-x: hidden;
+    }
+
+    body.theme-default { background: linear-gradient(135deg, #0f172a, #1d4ed8, #06b6d4); }
+    body.theme-winter  { background: linear-gradient(135deg, #e0f2fe, #7dd3fc, #1e40af); }
+    body.theme-spring  { background: linear-gradient(135deg, #ecfccb, #6ee7b7, #0284c7); }
+    body.theme-summer  { background: linear-gradient(135deg, #fef08a, #38bdf8, #1d4ed8); }
+    body.theme-autumn  { background: linear-gradient(135deg, #fed7aa, #fb923c, #1e3a8a); }
+    body.theme-space   { background: linear-gradient(135deg, #020617, #1e1b4b, #1d4ed8); }
+
+    header {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 24px;
+      background: rgba(15, 23, 42, 0.58);
+      backdrop-filter: blur(12px);
+      color: #fff;
+      border-bottom: 1px solid rgba(255,255,255,0.15);
+    }
+    .logo {
+      font-size: 1.55rem;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .logo span { color: #60a5fa; }
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    select, input, textarea, button {
+      font-size: 0.93rem;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      padding: 8px 12px;
+      outline: none;
+      transition: 0.2s ease;
+    }
+    button {
+      cursor: pointer;
+      font-weight: 600;
+      border: none;
+      background: var(--primary);
+      color: #fff;
+    }
+    button:hover { transform: translateY(-1px); background: var(--primary-dark); }
+    button.secondary { background: #e2e8f0; color: var(--text); }
+    button.secondary:hover { background: #cbd5e1; }
+    button.danger { background: var(--danger); }
+    button.success { background: var(--success); }
+    button.warning { background: var(--warning); color: #0f172a; }
+    button.outline {
+      background: transparent;
+      border: 1px solid rgba(255,255,255,0.5);
+      color: #fff;
+    }
+    button.outline:hover { background: rgba(255,255,255,0.15); }
+
+    .container {
+      position: relative;
+      z-index: 5;
+      max-width: 1080px;
+      margin: 28px auto;
+      padding: 0 16px 60px;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: 20px;
+      padding: 26px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.2);
+      margin-bottom: 20px;
+      animation: fadeIn 0.35s ease;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .hidden { display: none !important; }
+
+    .hero-join {
+      max-width: 480px;
+      margin: 44px auto;
+      text-align: center;
+      padding: 36px 28px;
+    }
+    .hero-join h1 { margin-top: 0; font-size: 2rem; color: var(--primary-dark); }
+    .join-input {
+      width: 100%;
+      text-align: center;
+      font-size: 1.5rem;
+      letter-spacing: 5px;
+      font-weight: 800;
+      padding: 14px;
+      margin: 12px 0;
+      border: 2px solid var(--primary-light);
+    }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+
+    .avatar-row { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 12px 0; }
+    .avatar-opt {
+      font-size: 1.65rem;
+      padding: 6px 10px;
+      border-radius: 12px;
+      border: 2px solid transparent;
+      background: #f1f5f9;
+      cursor: pointer;
+    }
+    .avatar-opt.selected { border-color: var(--primary); background: #dbeafe; transform: scale(1.08); }
+
+    .quiz-item {
+      border: 1px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 16px;
+      background: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: #dbeafe;
+      color: var(--primary-dark);
+    }
+    .badge.private { background: #fee2e2; color: #991b1b; }
+    .badge.public { background: #d1fae5; color: #065f46; }
+    .badge.test { background: #fef3c7; color: #92400e; }
+
+    .q-box {
+      border: 1px solid #cbd5e1;
+      border-radius: 16px;
+      padding: 16px;
+      background: #f8fafc;
+      margin-bottom: 16px;
+    }
+    .q-opt-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      color: #fff;
+      font-weight: 600;
+    }
+    .q-opt-row input[type="text"] {
+      flex: 1;
+      background: rgba(255,255,255,0.95);
+      color: #0f172a;
+      border: none;
+    }
+    .q-opt-row input[type="color"] {
+      width: 34px;
+      height: 34px;
+      padding: 0;
+      border: 2px solid #fff;
+      border-radius: 8px;
+      cursor: pointer;
+      background: transparent;
+    }
+    .correct-circle {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 3px solid #fff;
+      background: rgba(255,255,255,0.25);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      color: transparent;
+      flex-shrink: 0;
+      transition: 0.2s ease;
+    }
+    .correct-circle.active {
+      background: #10b981;
+      border-color: #fff;
+      color: #fff;
+      transform: scale(1.1);
+      box-shadow: 0 0 10px rgba(16, 185, 129, 0.7);
+    }
+
+    .option-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+    @media (max-width: 600px) { .option-grid { grid-template-columns: 1fr; } }
+
+    .play-opt {
+      padding: 18px;
+      font-size: 1.05rem;
+      border-radius: 14px;
+      color: #fff;
+      font-weight: 700;
+      text-align: center;
+      box-shadow: 0 6px 14px rgba(0,0,0,0.12);
+    }
+    .opt-0 { background: #ef4444; }
+    .opt-1 { background: #2563eb; }
+    .opt-2 { background: #eab308; color: #0f172a; }
+    .opt-3 { background: #16a34a; }
+
+    .timer-bar {
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 12px 0;
+    }
+    .timer-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #06b6d4, #1d4ed8);
+      width: 100%;
+      transition: width 1s linear;
+    }
+
+    .podium {
+      position: relative;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 16px;
+      margin: 44px 0 24px;
+      min-height: 270px;
+      overflow: visible;
+    }
+    .podium-place {
+      position: relative;
+      width: 156px;
+      text-align: center;
+      border-radius: 16px 16px 0 0;
+      padding: 14px 8px;
+      color: #fff;
+      font-weight: 700;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.18);
+      opacity: 0;
+      transform: translateY(80px) scale(0.88);
+    }
+    .p1 {
+      height: 210px;
+      background: linear-gradient(180deg, #fde047, #eab308, #ca8a04);
+      color: #0f172a;
+      z-index: 3;
+    }
+    .p2 {
+      height: 158px;
+      background: linear-gradient(180deg, #cbd5e1, #64748b);
+      z-index: 2;
+    }
+    .p3 {
+      height: 122px;
+      background: linear-gradient(180deg, #fdba74, #c2410c);
+      z-index: 1;
+    }
+    .podium-reveal-3 { animation: stageRiseUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .podium-reveal-2 { animation: stageRiseUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .podium-reveal-1 {
+      animation: stageRiseFirst 0.9s cubic-bezier(0.18, 1.25, 0.32, 1) forwards;
+      box-shadow: 0 0 38px rgba(250, 204, 21, 0.85), 0 14px 30px rgba(0,0,0,0.25);
+    }
+    @keyframes stageRiseUp {
+      0% { opacity: 0; transform: translateY(90px) scale(0.85); }
+      75% { opacity: 1; transform: translateY(-6px) scale(1.03); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes stageRiseFirst {
+      0% { opacity: 0; transform: translateY(110px) scale(0.75); filter: brightness(1.4); }
+      65% { opacity: 1; transform: translateY(-10px) scale(1.07); filter: brightness(1.2); }
+      100% { opacity: 1; transform: translateY(0) scale(1); filter: brightness(1); }
+    }
+    .podium-animal-pop {
+      display: inline-block;
+      font-size: 2.35rem;
+      line-height: 1;
+      margin: 4px 0 6px;
+      animation: animalBounce 1.4s infinite ease-in-out;
+    }
+    @keyframes animalBounce {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-8px) scale(1.08); }
+    }
+
+    .rank-card-mobile {
+      padding: 26px 20px;
+      border-radius: 22px;
+      background: linear-gradient(145deg, #1e3a8a, #1d4ed8, #06b6d4);
+      color: #fff;
+      box-shadow: 0 16px 35px rgba(29, 78, 216, 0.35);
+      text-align: center;
+      margin: 12px auto;
+      max-width: 380px;
+    }
+    .rank-card-mobile.rank-1 { background: linear-gradient(145deg, #ca8a04, #eab308, #f59e0b); color: #0f172a; }
+    .rank-card-mobile.rank-2 { background: linear-gradient(145deg, #475569, #64748b, #94a3b8); color: #fff; }
+    .rank-card-mobile.rank-3 { background: linear-gradient(145deg, #9a3412, #c2410c, #fb923c); color: #fff; }
+
+    .round-summary-card {
+      margin-top: 14px;
+      padding: 18px;
+      border-radius: 16px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      text-align: center;
+    }
+    .leaderboard-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 12px;
+      margin: 6px auto 0;
+      max-width: 440px;
+      border-radius: 12px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      font-weight: 600;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal {
+      background: #fff;
+      border-radius: 20px;
+      padding: 26px;
+      max-width: 460px;
+      width: 100%;
+      box-shadow: 0 25px 50px rgba(0,0,0,0.3);
+      text-align: center;
+    }
+
+    .profile-pic {
+      width: 76px;
+      height: 76px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid var(--primary);
+      background: #e2e8f0;
+    }
+
+    .host-top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 18px;
+      border-radius: 16px;
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      margin-bottom: 18px;
+    }
+    .host-qr-wrap {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .players-board {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .lobby-players-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 8px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      font-weight: 700;
+    }
+    .player-tile {
+      padding: 14px 12px;
+      border-radius: 16px;
+      background: linear-gradient(180deg, #ffffff, #f8fafc);
+      border: 1px solid #cbd5e1;
+      box-shadow: 0 8px 18px rgba(15, 23, 42, 0.08);
+      text-align: center;
+      font-weight: 700;
+    }
+    .player-tile-avatar {
+      font-size: 2.2rem;
+      line-height: 1.1;
+      display: inline-block;
+      margin-bottom: 8px;
+    }
+    .player-tile-avatar img {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid var(--primary-light);
+    }
+    .status-msg {
+      margin-top: 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .status-msg.error { color: var(--danger); }
+    .status-msg.ok { color: #047857; }
+
+    .result-mark-correct { font-size: 3.2rem; line-height: 1; color: #059669; font-weight: 900; }
+    .result-mark-wrong { font-size: 3.4rem; line-height: 1; color: #dc2626; font-weight: 900; margin: 18px auto; }
+    .result-points-sub { margin-top: 8px; font-size: 1.35rem; font-weight: 800; color: #0f172a; }
+    .wait-spinner {
+      width: 44px; height: 44px;
+      border: 5px solid #cbd5e1; border-top-color: #1d4ed8;
+      border-radius: 50%; margin: 14px auto;
+      animation: spinWait 0.9s linear infinite;
+    }
+    @keyframes spinWait { to { transform: rotate(360deg); } }
+
+    .host-question-rise {
+      font-size: 1.55rem; font-weight: 800; color: #0f172a; margin: 14px 0;
+    }
+    .host-options-preview {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px;
+    }
+    @media (max-width: 600px) { .host-options-preview { grid-template-columns: 1fr; } }
+    .host-opt-card { padding: 14px; border-radius: 12px; color: #fff; font-weight: 700; text-align: center; }
+
+    .media-embed-box iframe, .media-embed-box video {
+      width: 100%;
+      max-width: 560px;
+      aspect-ratio: 16 / 9;
+      border-radius: 14px;
+      border: none;
+      margin: 0 auto;
+      display: block;
+    }
+
+    .bubbles-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .bubble {
+      position: absolute;
+      bottom: -120px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      animation: floatBubble linear infinite;
+    }
+    .bubble:nth-child(1) { width: 42px; height: 42px; left: 8%; animation-duration: 14s; animation-delay: 0s; }
+    .bubble:nth-child(2) { width: 78px; height: 78px; left: 22%; animation-duration: 18s; animation-delay: 2s; }
+    .bubble:nth-child(3) { width: 32px; height: 32px; left: 38%; animation-duration: 12s; animation-delay: 4s; }
+    .bubble:nth-child(4) { width: 96px; height: 96px; left: 54%; animation-duration: 21s; animation-delay: 1s; }
+    .bubble:nth-child(5) { width: 52px; height: 52px; left: 70%; animation-duration: 15s; animation-delay: 3s; }
+    .bubble:nth-child(6) { width: 68px; height: 68px; left: 84%; animation-duration: 17s; animation-delay: 5s; }
+    .bubble:nth-child(7) { width: 36px; height: 36px; left: 93%; animation-duration: 13s; animation-delay: 1.5s; }
+    @keyframes floatBubble {
+      0% { transform: translateY(0) translateX(0) scale(1); opacity: 0; }
+      15% { opacity: 0.85; }
+      85% { opacity: 0.55; }
+      100% { transform: translateY(-115vh) translateX(28px) scale(1.12); opacity: 0; }
+    }
+
+    .season-fx-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    /* New Year string lights along the top */
+    .ny-lights {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: 36px;
+      display: flex;
+      justify-content: space-around;
+      align-items: flex-start;
+      z-index: 12;
+      pointer-events: none;
+      padding: 0 10px;
+    }
+    .ny-light-bulb {
+      width: 14px;
+      height: 20px;
+      border-radius: 50% 50% 45% 45%;
+      margin-top: 6px;
+      position: relative;
+      animation: nyTwinkle 1.6s infinite alternate ease-in-out;
+      box-shadow: 0 0 14px currentColor;
+    }
+    .ny-light-bulb::before {
+      content: '';
+      position: absolute;
+      top: -6px; left: 4px;
+      width: 6px; height: 6px;
+      background: #1e293b;
+      border-radius: 2px;
+    }
+    .ny-light-bulb:nth-child(4n+1) { color: #ef4444; background: #ef4444; animation-delay: 0s; }
+    .ny-light-bulb:nth-child(4n+2) { color: #eab308; background: #eab308; animation-delay: 0.4s; }
+    .ny-light-bulb:nth-child(4n+3) { color: #22c55e; background: #22c55e; animation-delay: 0.8s; }
+    .ny-light-bulb:nth-child(4n+4) { color: #38bdf8; background: #38bdf8; animation-delay: 1.2s; }
+    @keyframes nyTwinkle {
+      0% { opacity: 0.45; transform: scale(0.92); filter: brightness(0.9); }
+      100% { opacity: 1; transform: scale(1.1); filter: brightness(1.35); }
+    }
+    /* Snow drift at bottom & Christmas tree */
+    .winter-ground {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      height: 46px;
+      background: radial-gradient(ellipse at 20% 100%, #f8fafc 0%, #e0f2fe 65%, transparent 70%),
+                  radial-gradient(ellipse at 55% 100%, #ffffff 0%, #e0f2fe 65%, transparent 70%),
+                  radial-gradient(ellipse at 85% 100%, #f1f5f9 0%, #bae6fd 65%, transparent 70%);
+      background-repeat: no-repeat;
+      z-index: 2;
+      pointer-events: none;
+    }
+    .winter-tree {
+      position: fixed;
+      bottom: 12px;
+      right: 18px;
+      font-size: 4.5rem;
+      line-height: 1;
+      z-index: 3;
+      pointer-events: none;
+      filter: drop-shadow(0 6px 12px rgba(0,0,0,0.25));
+      animation: treeGentle 3.5s ease-in-out infinite alternate;
+    }
+    @keyframes treeGentle {
+      0% { transform: rotate(-1.5deg); }
+      100% { transform: rotate(1.5deg); }
+    }
+    /* Falling particles (snow / leaves / petals / sparkles) */
+    .fx-particle {
+      position: fixed;
+      top: -40px;
+      z-index: 1;
+      pointer-events: none;
+      user-select: none;
+      animation: fxFall linear infinite;
+    }
+    @keyframes fxFall {
+      0% { transform: translateY(-20px) translateX(0) rotate(0deg); opacity: 0; }
+      12% { opacity: 0.95; }
+      85% { opacity: 0.85; }
+      100% { transform: translateY(112vh) translateX(42px) rotate(260deg); opacity: 0; }
+    }
+    /* Summer sun corner */
+    .summer-sun {
+      position: fixed;
+      top: 66px;
+      right: 22px;
+      font-size: 3.6rem;
+      z-index: 2;
+      pointer-events: none;
+      animation: sunSpin 16s linear infinite;
+      filter: drop-shadow(0 0 18px rgba(250, 204, 21, 0.8));
+    }
+    @keyframes sunSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .fx-toggle-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+    .fx-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+  </style>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+</head>
+<body class="theme-default">
+
+  <div id="bubblesBg" class="bubbles-bg" aria-hidden="true">
+    <div class="bubble"></div><div class="bubble"></div><div class="bubble"></div>
+    <div class="bubble"></div><div class="bubble"></div><div class="bubble"></div>
+    <div class="bubble"></div>
+  </div>
+
+  <div id="seasonFxLayer" class="season-fx-layer" aria-hidden="true"></div>
+  <header>
+    <div class="logo" onclick="showView('home')">⚡ Edu<span>Arena</span></div>
+    <div class="nav-actions">
+      <select id="langSelect" onchange="setLanguage(this.value)">
+        <option value="hy">Հայերեն</option>
+        <option value="en">English</option>
+      </select>
+      <button class="outline hidden" id="dashNavBtn" onclick="showView('dashboard')" data-i18n="nav_dashboard">Իմ Արենան</button>
+      <button class="outline" id="authNavBtn" onclick="showView('auth')" data-i18n="nav_login">Մուտք / Գրանցում</button>
+      <button class="outline" onclick="showView('admin')" data-i18n="nav_admin">Ադմին</button>
+      <button class="danger hidden" id="logoutBtn" onclick="logout()" data-i18n="nav_logout">Դուրս գալ</button>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- 1. JOIN ԷՋ -->
+    <section id="view-home" class="card hero-join">
+      <h1 data-i18n="join_title">Միացիր խաղին</h1>
+      <input type="text" id="joinCodeInput" class="join-input" maxlength="6" placeholder="000000" />
+      <button style="width:100%; padding:14px; font-size:1.1rem;" onclick="openNicknameModal()" data-i18n="join_btn">Միանալ</button>
+      <div id="joinStatusMsg" class="status-msg"></div>
+      <div style="margin-top:16px; display:flex; flex-direction:column; gap:8px;">
+        <button class="secondary" style="width:100%;" onclick="showView('public')" data-i18n="public_quizzes">Հրապարակված խաղեր</button>
+      </div>
+    </section>
+
+    <!-- 2. ՄՈՒՏՔ / ԳՐԱՆՑՈՒՄ -->
+    <section id="view-auth" class="card hidden" style="max-width:520px; margin:20px auto;">
+      <div style="display:flex; gap:10px; margin-bottom:18px;">
+        <button style="flex:1;" id="tabLogin" onclick="switchAuthTab('login')" data-i18n="tab_login">Մուտք գործել</button>
+        <button class="secondary" style="flex:1;" id="tabSignup" onclick="switchAuthTab('signup')" data-i18n="tab_signup">Գրանցվել</button>
+      </div>
+
+      <div id="loginForm">
+        <label>Օգտանուն կամ Gmail / Email</label>
+        <input type="text" id="loginEmail" style="width:100%; margin:6px 0 12px;" />
+        <label data-i18n="password">Գաղտնաբառ</label>
+        <input type="password" id="loginPass" style="width:100%; margin:6px 0 12px;" />
+        <div style="text-align:right; margin-bottom:14px;">
+          <button type="button" class="secondary" style="padding:6px 10px; font-size:0.84rem;" onclick="openForgotPasswordBox()">Մոռացել եմ գաղտնաբառը</button>
+        </div>
+        <button style="width:100%; padding:12px;" onclick="handleLogin()" data-i18n="tab_login">Մուտք գործել</button>
+        <div id="loginStatusMsg" class="status-msg"></div>
+
+        <div id="forgotPassBox" class="hidden" style="margin-top:16px; padding:14px; background:#eff6ff; border-radius:12px;">
+          <label>Gmail / Email</label>
+          <input type="email" id="resetEmailInput" style="width:100%; margin:6px 0 10px;" />
+          <button type="button" style="width:100%; padding:10px;" onclick="sendResetCode()" id="sendResetCodeBtn">Ուղարկել կոդ</button>
+
+          <div id="resetVerifyStep" class="hidden" style="margin-top:12px;">
+            <input type="text" id="resetCodeInput" maxlength="6" placeholder="000000" style="width:100%; margin-bottom:8px;" />
+            <input type="password" id="newPasswordInput" data-i18n="password" style="width:100%; margin-bottom:10px;" />
+            <button type="button" class="success" style="width:100%; padding:10px;" onclick="confirmPasswordReset()">Պահպանել</button>
+          </div>
+          <div id="resetStatusMsg" class="status-msg"></div>
+        </div>
+      </div>
+
+      <div id="signupForm" class="hidden">
+        <label data-i18n="fullname">Անուն Ազգանուն</label>
+        <input type="text" id="regName" style="width:100%; margin:6px 0 12px;" />
+        <label>Օգտանուն</label>
+        <input type="text" id="regUsername" style="width:100%; margin:6px 0 12px;" />
+        <label>Gmail / Email</label>
+        <input type="email" id="regEmail" style="width:100%; margin:6px 0 12px;" />
+        <label data-i18n="password">Գաղտնաբառ</label>
+        <input type="password" id="regPass" style="width:100%; margin:6px 0 14px;" />
+        <button style="width:100%; padding:12px;" onclick="sendVerifyCode()" id="sendCodeBtn" data-i18n="send_code">Ուղարկել հաստատման կոդ</button>
+
+        <div id="verifyBox" class="hidden" style="margin-top:16px; padding:14px; background:#eff6ff; border-radius:12px;">
+          <input type="text" id="verifyCodeInput" maxlength="6" placeholder="000000" style="width:100%; margin-bottom:10px;" />
+          <button class="success" style="width:100%;" onclick="confirmSignup()" data-i18n="confirm_reg">Հաստատել և գրանցվել</button>
+        </div>
+        <div id="signupStatusMsg" class="status-msg"></div>
+      </div>
+    </section>
+
+    <!-- 3. ՊՐՈՖԻԼ ԵՎ ԻՄ ԱՐԵՆԱՆ -->
+    <section id="view-dashboard" class="hidden">
+      <div class="card" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:16px;">
+        <div style="display:flex; align-items:center; gap:14px; flex-wrap:wrap;">
+          <img id="profileImg" class="profile-pic" src="" alt="" />
+          <div>
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <h2 id="profileName" style="margin:0;"></h2>
+              <span class="badge" id="profileUsernameBadge"></span>
+              <button type="button" class="secondary" style="padding:4px 10px; font-size:0.8rem;" onclick="toggleEditProfileName()">Փոխել անուն/ազգանուն</button>
+              <button type="button" class="secondary" style="padding:4px 10px; font-size:0.8rem;" onclick="toggleEditProfileUsername()">Փոխել օգտանունը</button>
+              <label class="secondary" style="padding:4px 10px; font-size:0.8rem; border-radius:10px; cursor:pointer; font-weight:600;">
+                Նկար
+                <input type="file" id="profilePhotoInput" accept="image/*" class="hidden" onchange="handleProfilePhotoUpload(event)" />
+              </label>
+              <button type="button" id="removeProfilePhotoBtn" class="danger hidden" style="padding:4px 10px; font-size:0.8rem;" onclick="removeProfilePhoto()">✕</button>
+            </div>
+            <p id="profileEmail" style="margin:4px 0; color:var(--muted);"></p>
+            <div id="editNameBox" class="hidden" style="display:flex; gap:6px; flex-wrap:wrap; margin-top:8px;">
+              <input type="text" id="editFullNameInput" style="padding:6px 10px; font-size:0.88rem;" />
+              <button type="button" class="success" style="padding:6px 12px; font-size:0.85rem;" onclick="saveProfileName()">Պահպանել</button>
+            </div>
+            <div id="editUsernameBox" class="hidden" style="display:flex; gap:6px; flex-wrap:wrap; margin-top:8px;">
+              <input type="text" id="editUsernameInput" style="padding:6px 10px; font-size:0.88rem;" />
+              <button type="button" class="success" style="padding:6px 12px; font-size:0.85rem;" onclick="saveProfileUsername()">Պահպանել</button>
+            </div>
+          </div>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <button class="success" style="padding:12px 18px;" onclick="openEditor(null, 'game')">+ <span data-i18n="create_quiz">Ստեղծել նոր խաղ</span></button>
+          <button class="warning" style="padding:12px 18px;" onclick="openEditor(null, 'test')">+ <span data-i18n="create_test">Սարքել թեստ</span></button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 data-i18n="my_arena">Իմ Արենան</h3>
+        <div id="myQuizzesList" class="grid-3"></div>
+      </div>
+    </section>
+
+    <!-- 4. ՀՐԱՊԱՐԱԿՎԱԾ ԽԱՂԵՐ -->
+    <section id="view-public" class="card hidden">
+      <h2 data-i18n="public_quizzes">Հրապարակված խաղեր</h2>
+      <div id="publicQuizzesList" class="grid-3"></div>
+    </section>
+
+    <!-- 5. ԽԱՂԻ / ԹԵՍՏԻ ՍՏԵՂԾՈՒՄ ԵՎ ԽՄԲԱԳՐՈՒՄ -->
+    <section id="view-editor" class="card hidden">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:10px;">
+        <h2 id="editorHeading" style="margin:0;" data-i18n="editor_title">Խաղի դիզայն և հարցեր</h2>
+        <button class="secondary" onclick="showView('dashboard')" data-i18n="back">Հետ</button>
+      </div>
+      <div class="grid-3" style="margin-bottom:14px;">
+        <div>
+          <label data-i18n="quiz_name">Անվանում</label>
+          <input type="text" id="quizTitle" placeholder="Գրեք խաղի կամ թեստի անունը" style="width:100%; margin-top:6px;" />
+        </div>
+        <div>
+          <label>Տեսակ</label>
+          <select id="quizModeSelect" style="width:100%; margin-top:6px;" onchange="toggleTestModeHints()">
+            <option value="game">Խաղ (արագության միավորներով)</option>
+            <option value="test">Թեստ (հստակ միավորներով)</option>
+          </select>
+        </div>
+        <div>
+          <label>Ֆոն</label>
+          <select id="quizThemeSelect" style="width:100%; margin-top:6px;" onchange="applyQuizTheme(this.value)">
+            <option value="theme-default">Կապույտ</option>
+            <option value="theme-winter">Ձմեռ</option>
+            <option value="theme-spring">Գարուն</option>
+            <option value="theme-summer">Ամառ</option>
+            <option value="theme-autumn">Աշուն</option>
+            <option value="theme-space">Տիեզերք</option>
+          </select>
+        </div>
+      </div>
+      <div style="margin-bottom:14px;">
+        <label data-i18n="visibility">Տեսանելիություն</label>
+        <select id="quizVisibility" style="width:100%; max-width:300px; margin-top:6px; display:block;">
+          <option value="public" data-i18n="vis_public">Հրապարակել կայքում</option>
+          <option value="private" data-i18n="vis_private">Չհրապարակել</option>
+        </select>
+      </div>
+
+      <div id="questionsContainer"></div>
+
+      <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:16px;">
+        <button class="secondary" onclick="addQuestionBlock('choice')">+ Նշովի հարց</button>
+        <button class="secondary" onclick="addQuestionBlock('text')">+ Գրովի հարց</button>
+        <button class="secondary" onclick="addQuestionBlock('media')">+ Վիդեո / Նկար հարց</button>
+        <button class="success" style="margin-left:auto; padding:12px 24px;" onclick="saveQuiz()" data-i18n="save_quiz">Պահպանել</button>
+      </div>
+    </section>
+
+    <!-- 5.5 ՎԱՐԵԼ ԽԱՂԸ -->
+    <section id="view-host" class="card hidden" style="max-width:860px; margin:20px auto;">
+      <div class="host-top-bar">
+        <div class="host-qr-wrap">
+          <div id="hostQrcode"></div>
+          <div>
+            <h2 id="hostQuizTitle" style="margin:0 0 8px;"></h2>
+            <span class="badge" style="font-size:1.3rem; padding:8px 16px; letter-spacing:4px;" id="hostJoinCode">000000</span>
+          </div>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <button type="button" class="secondary" onclick="regenerateHostSession()">↻</button>
+          <button type="button" class="success" style="padding:12px 22px;" id="hostStartGameBtn" onclick="startHostSessionGame()">Սկսել խաղը</button>
+          <button type="button" class="secondary" onclick="showView('dashboard')" data-i18n="back">Հետ</button>
+        </div>
+      </div>
+
+      <div id="hostLiveStage" class="hidden" style="margin-bottom:18px; padding:18px; border-radius:16px; background:#f8fafc; border:1px solid #cbd5e1; text-align:center;">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span class="badge" id="hostStageProgress">1 / 1</span>
+          <span class="badge" id="hostStageTimer">15</span>
+        </div>
+        <h3 id="hostStageQuestionText" style="margin:12px 0;"></h3>
+        <div id="hostStageMedia" class="media-embed-box" style="margin:10px 0;"></div>
+        <div id="hostStageStatus" class="status-msg"></div>
+        <div id="hostStageScores" style="margin-top:12px;"></div>
+        <div id="hostStageActions" style="margin-top:14px;"></div>
+      </div>
+
+      <div id="hostPlayersHeader" class="lobby-players-header">
+        <span>Միացած խաղացողներ</span>
+        <span class="badge" id="hostPlayersCount">0</span>
+      </div>
+      <div id="hostPlayersBoard" class="players-board"></div>
+    </section>
+
+    <!-- 6. ԽԱՂԻ ԸՆԹԱՑՔ (ՀԵՌԱԽՈՍ / ՄԱՍՆԱԿԻՑ) -->
+    <section id="view-play" class="card hidden" style="max-width:760px; margin:20px auto; text-align:center;">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <span id="playPlayerBadge" class="badge"></span>
+        <span id="playProgress" style="font-weight:700;">1 / 1</span>
+        <span id="playScore" class="badge">0</span>
+      </div>
+      <div class="timer-bar"><div class="timer-fill" id="timerFill"></div></div>
+      <h2 id="playQuestionText" style="margin:18px 0;"></h2>
+      <div id="playMediaBox" class="media-embed-box" style="margin:12px 0;"></div>
+      <div id="playAnswerArea"></div>
+      <div id="roundScoreBox" class="round-summary-card hidden"></div>
+    </section>
+
+    <!-- 7. ԱՐԴՅՈՒՆՔՆԵՐ -->
+    <section id="view-results" class="card hidden" style="text-align:center;">
+      <h1 id="resultsHeading" data-i18n="results_title">Ամփոփում</h1>
+      <div id="playerSummaryBox" class="hidden" style="margin:16px auto;"></div>
+      <div class="podium" id="podiumBox"></div>
+      <button onclick="returnHome()" style="padding:12px 26px;" data-i18n="back_home">Վերադառնալ գլխավոր էջ</button>
+    </section>
+
+    <!-- 8. ԱԴՄԻՆ -->
+    <section id="view-admin" class="card hidden">
+      <div id="adminLoginBox" style="max-width:380px; margin:0 auto; text-align:center;">
+        <h2 data-i18n="admin_panel">Ադմինիստրատորի մուտք</h2>
+        <input type="text" id="adminUser" placeholder="Մուտքանուն" style="width:100%; margin:8px 0;" />
+        <input type="password" id="adminPass" placeholder="Գաղտնաբառ" style="width:100%; margin:8px 0 14px;" />
+        <button style="width:100%;" onclick="loginAdmin()" data-i18n="tab_login">Մուտք գործել</button>
+      </div>
+      <div id="adminContent" class="hidden">
+        <div id="adminStats" class="grid-3" style="margin-bottom:18px;"></div>
+        <div style="display:flex; gap:10px; margin-bottom:16px; flex-wrap:wrap; align-items:center;">
+          <button type="button" id="adminTabUsers" onclick="switchAdminTab('users')">Հեղինակներ / Օգտատերեր</button>
+          <button type="button" class="secondary" id="adminTabQuizzes" onclick="switchAdminTab('quizzes')">Խաղեր և Թեստեր</button>
+          <button type="button" class="success" style="margin-left:auto;" onclick="openEditor(null, 'game')">+ Ստեղծել խաղ</button>
+          <button type="button" class="warning" onclick="openEditor(null, 'test')">+ Սարքել թեստ</button>
+        </div>
+
+        <div style="background:#eff6ff; padding:14px; border-radius:14px; margin-bottom:16px; border:1px solid #bfdbfe;">
+          <h4 style="margin:0 0 10px;">Ադմինի մուտքի տվյալներ (փոխել մուտքանունն ու գաղտնաբառը)</h4>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <input type="text" id="adminEditUser" placeholder="Նոր մուտքանուն" style="flex:1; min-width:160px;" />
+            <input type="text" id="adminEditPass" placeholder="Նոր գաղտնաբառ" style="flex:1; min-width:160px;" />
+            <button type="button" class="success" onclick="saveAdminCredentials()">Պահպանել ադմինի տվյալները</button>
+          </div>
+          <div id="adminCredsMsg" class="status-msg"></div>
+        </div>
+        <div style="background:#fefce8; padding:14px; border-radius:14px; margin-bottom:16px; border:1px solid #fde047;">
+          <h4 style="margin:0 0 10px;">✨ Սեզոնային դիզայն և էֆեկտներ (միացնել / անջատել)</h4>
+          <div class="fx-toggle-row">
+            <label class="fx-chip"><input type="checkbox" id="fxBubblesChk" onchange="saveFxSettings()" /> 🫧 Պղպջակներ</label>
+            <label class="fx-chip"><input type="checkbox" id="fxSnowChk" onchange="saveFxSettings()" /> ❄️ Ձյուն</label>
+            <label class="fx-chip"><input type="checkbox" id="fxNyLightsChk" onchange="saveFxSettings()" /> 🎄 Ամանորյա լույսեր և տոնածառ</label>
+            <label class="fx-chip"><input type="checkbox" id="fxAutumnChk" onchange="saveFxSettings()" /> 🍂 Աշնանային տերևներ</label>
+            <label class="fx-chip"><input type="checkbox" id="fxSpringChk" onchange="saveFxSettings()" /> 🌸 Գարնանային ծաղիկներ</label>
+            <label class="fx-chip"><input type="checkbox" id="fxSummerChk" onchange="saveFxSettings()" /> ☀️ Ամառային արև և շողեր</label>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">
+            <button type="button" class="secondary" onclick="applySeasonPreset('winter')">❄️ Ձմեռ / Ամանոր</button>
+            <button type="button" class="secondary" onclick="applySeasonPreset('spring')">🌸 Գարուն</button>
+            <button type="button" class="secondary" onclick="applySeasonPreset('summer')">☀️ Ամառ</button>
+            <button type="button" class="secondary" onclick="applySeasonPreset('autumn')">🍂 Աշուն</button>
+            <button type="button" class="secondary" onclick="applySeasonPreset('off')">Անջատել բոլորը</button>
+          </div>
+          <div id="adminFxMsg" class="status-msg"></div>
+        </div>
+        <div id="adminUsersSection">
+          <div style="background:#f1f5f9; padding:14px; border-radius:14px; margin-bottom:16px;">
+            <h4 style="margin:0 0 10px;">+ Ավելացնել նոր օգտատեր / պատրաստող</h4>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <input type="text" id="adminNewName" placeholder="Անուն Ազգանուն" style="flex:1; min-width:140px;" />
+              <input type="text" id="adminNewUsername" placeholder="Օգտանուն" style="flex:1; min-width:120px;" />
+              <input type="email" id="adminNewEmail" placeholder="Email" style="flex:1; min-width:160px;" />
+              <input type="text" id="adminNewPass" placeholder="Գաղտնաբառ" style="flex:1; min-width:120px;" />
+              <button type="button" class="success" onclick="adminAddUser()">Ավելացնել</button>
+            </div>
+            <div id="adminUserMsg" class="status-msg"></div>
+          </div>
+          <div id="adminUsersList" style="overflow-x:auto;"></div>
+        </div>
+
+        <div id="adminQuizzesSection" class="hidden">
+          <div id="adminQuizList" class="grid-3"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MODAL: ՆԻՔՆԵՅՄ ԵՎ ԱՎԱՏԱՐ -->
+  <div id="nicknameModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <h2 data-i18n="nick_title">Մուտքագրիր քո անունը / նիքնեյմը</h2>
+      <div style="margin-bottom:8px;"><span class="badge" id="joinQuizBadge"></span></div>
+      <div style="margin:10px 0; padding:10px; background:#f1f5f9; border-radius:14px; display:inline-flex; align-items:center; gap:10px;">
+        <span id="liveAvatarPreview" style="font-size:2rem;">🦊</span>
+        <strong id="liveNickPreview" style="font-size:1.05rem;"></strong>
+      </div>
+      <input type="text" id="playerNickInput" placeholder="Քո անունը" oninput="updateJoinPreview()" style="width:100%; margin:10px 0;" />
+      <div class="avatar-row" id="avatarPicker"></div>
+      <div id="modalJoinStatusMsg" class="status-msg"></div>
+      <div style="display:flex; gap:10px; margin-top:16px;">
+        <button class="secondary" style="flex:1;" onclick="closeModal('nicknameModal')" data-i18n="back">Հետ</button>
+        <button class="success" style="flex:1;" onclick="startGameFromJoin()" data-i18n="join_btn">Միանալ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: ՀՐԱՊԱՐԱԿՈՒՄ -->
+  <div id="publishModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <h3 style="margin-top:0;">Ուզու՞մ եք հրապարակել կայքում</h3>
+      <div style="display:flex; gap:10px;">
+        <button class="success" style="flex:1;" onclick="setLastQuizVisibility('public')" data-i18n="vis_public">Հրապարակել կայքում</button>
+        <button class="secondary" style="flex:1;" onclick="setLastQuizVisibility('private')" data-i18n="vis_private">Չհրապարակել</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const EMAILJS_PUBLIC_KEY = "SHlwpTCqjSGjKl4rO";
+    const EMAILJS_SERVICE_ID = "service_ojnt72x";
+    const EMAILJS_TEMPLATE_ID = "template_eu6rgnf";
+
+    if (typeof emailjs !== 'undefined' && EMAILJS_PUBLIC_KEY !== "YOUR_PUBLIC_KEY") {
+      emailjs.init(EMAILJS_PUBLIC_KEY);
+    }
+
+    const i18n = {
+      hy: {
+        nav_dashboard: "Իմ Արենան", nav_teachers: "Ուսուցիչների համար", nav_login: "Մուտք / Գրանցում", nav_admin: "Ադմին", nav_logout: "Դուրս գալ",
+        join_title: "Միացիր խաղին", join_btn: "Միանալ", public_quizzes: "Հրապարակված խաղեր",
+        tab_login: "Մուտք գործել", tab_signup: "Գրանցվել", password: "Գաղտնաբառ", fullname: "Անուն Ազգանուն",
+        send_code: "Ուղարկել հաստատման կոդ", confirm_reg: "Հաստատել և գրանցվել",
+        create_quiz: "Ստեղծել նոր խաղ", create_test: "Սարքել թեստ", my_arena: "Իմ Արենան", editor_title: "Խաղի դիզայն և հարցեր",
+        back: "Հետ", quiz_name: "Անվանում", visibility: "Տեսանելիություն",
+        vis_public: "Հրապարակել կայքում", vis_private: "Չհրապարակել", save_quiz: "Պահպանել",
+        results_title: "Ամփոփում", back_home: "Վերադառնալ գլխավոր էջ",
+        admin_panel: "Ադմինիստրատորի մուտք", nick_title: "Մուտքագրիր քո անունը / նիքնեյմը"
+      },
+      en: {
+        nav_dashboard: "My Arena", nav_teachers: "For Teachers", nav_login: "Login / Sign Up", nav_admin: "Admin", nav_logout: "Logout",
+        join_title: "Join a Game", join_btn: "Join", public_quizzes: "Public Quizzes",
+        tab_login: "Login", tab_signup: "Sign Up", password: "Password", fullname: "Full Name",
+        send_code: "Send Verification Code", confirm_reg: "Confirm & Sign Up",
+        create_quiz: "Create New Game", create_test: "Create Test", my_arena: "My Arena", editor_title: "Game Design & Questions",
+        back: "Back", quiz_name: "Title", visibility: "Visibility",
+        vis_public: "Publish publicly", vis_private: "Keep private", save_quiz: "Save",
+        results_title: "Summary", back_home: "Back to Home",
+        admin_panel: "Admin Login", nick_title: "Enter your nickname"
+      }
+    };
+
+    const DEFAULT_OPTION_COLORS = ['#ef4444', '#2563eb', '#eab308', '#16a34a'];
+    const FALLBACK_ANIMALS = ['🦊', '🦁', '🐼', '🐯', '🐻', '🐨', '🦉', '🦄'];
+
+    function setLanguage(lang) {
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (i18n[lang] && i18n[lang][key]) el.textContent = i18n[lang][key];
+      });
+    }
+
+    function setStatus(id, text, type = '') {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.textContent = text || '';
+      el.className = 'status-msg' + (type ? ' ' + type : '');
+    }
+
+    function applyQuizTheme(theme) {
+      document.body.className = theme || 'theme-default';
+    }
+
+    function generateRandomCode6() {
+      const array = new Uint32Array(1);
+      if (window.crypto && window.crypto.getRandomValues) {
+        window.crypto.getRandomValues(array);
+        return String(100000 + (array[0] % 900000));
+      }
+      return String(Math.floor(100000 + Math.random() * 900000));
+    }
+
+    function generateSessionNonce() {
+      return generateRandomCode6() + '-' + Date.now().toString(36);
+    }
+
+    function getEmbedMediaHtml(url) {
+      if (!url) return '';
+      const clean = url.trim();
+      const ytMatch = clean.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+      if (ytMatch) {
+        return `<iframe src="https://www.youtube.com/embed/${ytMatch[1]}?autoplay=1&rel=0" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>`;
+      }
+      if (clean.match(/\.(mp4|webm|ogg)(\?.*)?$/i)) {
+        return `<video src="${escapeAttr(clean)}" controls autoplay playsinline></video>`;
+      }
+      if (clean.match(/\.(jpeg|jpg|gif|png|webp)(\?.*)?$/i)) {
+        return `<img src="${escapeAttr(clean)}" style="max-height:240px; border-radius:12px; max-width:100%;" />`;
+      }
+      return `<iframe src="${escapeAttr(clean)}" allow="autoplay; fullscreen" allowfullscreen></iframe>`;
+    }
+
+    const APP_DATA_VERSION = "eduarena_v2027_4";
+    const STORAGE_KEYS = {
+      users: "ea_users_v1",
+      quizzes: "ea_quizzes_v1",
+      current: "ea_current_v1",
+      archive: "ea_backup_archive_v1",
+      sessions: "ea_live_sessions_v1"
+    };
+
+    function readSafeJson(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        if (!raw) return fallback;
+        const parsed = JSON.parse(raw);
+        return parsed ?? fallback;
+      } catch (err) {
+        return fallback;
+      }
+    }
+
+    let users = readSafeJson(STORAGE_KEYS.users, []);
+    let quizzes = readSafeJson(STORAGE_KEYS.quizzes, []);
+    if (!Array.isArray(quizzes) || quizzes.length === 0) {
+      quizzes = [{
+        id: 'DEMO01',
+        title: 'Հայաստանի և աշխարհի մասին (Օրինակ)',
+        mode: 'game',
+        theme: 'theme-default',
+        owner: 'guest',
+        visibility: 'public',
+        questions: [
+          {
+            type: 'choice',
+            text: 'Ո՞րն է Հայաստանի մայրաքաղաքը:',
+            time: 15,
+            points: 1,
+            options: ['Երևան', 'Գյումրի', 'Վանաձոր', 'Արտաշատ'],
+            colors: ['#ef4444', '#2563eb', '#eab308', '#16a34a'],
+            correct: 0
+          },
+          {
+            type: 'choice',
+            text: 'Քանի՞ մոլորակ կա Արեգակնային համակարգում:',
+            time: 15,
+            points: 1,
+            options: ['7', '8', '9', '10'],
+            colors: ['#ef4444', '#2563eb', '#eab308', '#16a34a'],
+            correct: 1
+          },
+          {
+            type: 'choice',
+            text: 'Ո՞րն է աշխարհի ամենաբարձր լեռը:',
+            time: 15,
+            points: 1,
+            options: ['Արարատ', 'Էվերեստ', 'Կազբեկ', 'Մոնբլան'],
+            colors: ['#ef4444', '#2563eb', '#eab308', '#16a34a'],
+            correct: 1
+          }
+        ]
+      }];
+      localStorage.setItem(STORAGE_KEYS.quizzes, JSON.stringify(quizzes));
+    }
+    let currentUser = readSafeJson(STORAGE_KEYS.current, null);
+    let liveSessions = readSafeJson(STORAGE_KEYS.sessions, {});
+    const EDITOR_DRAFT_KEY = "ea_editor_draft_v1";
+
+    function collectEditorDraftPayload() {
+      const titleEl = document.getElementById('quizTitle');
+      const modeEl = document.getElementById('quizModeSelect');
+      const themeEl = document.getElementById('quizThemeSelect');
+      const visEl = document.getElementById('quizVisibility');
+      if (!titleEl || !modeEl || !themeEl || !visEl) return null;
+
+      const blocks = document.querySelectorAll('#questionsContainer .q-box');
+      const questions = [];
+      blocks.forEach(b => {
+        const type = b.dataset.type;
+        const text = (b.querySelector('.q-text-in')?.value || '').trim();
+        const time = parseInt(b.querySelector('.time-in')?.value, 10) || (type === 'text' ? 60 : 15);
+        const points = parseInt(b.querySelector('.points-in')?.value, 10) || 1;
+        if (type === 'choice') {
+          const opts = Array.from(b.querySelectorAll('.opt-in')).map(i => i.value.trim());
+          const colors = [...DEFAULT_OPTION_COLORS];
+          const correct = parseInt(b.querySelector('.correct-in')?.value, 10) || 0;
+          questions.push({ type, text, time, points, options: opts, colors, correct });
+        } else if (type === 'text') {
+          questions.push({ type, text, time, points, answer: (b.querySelector('.text-ans-in')?.value || '').trim() });
+        } else {
+          const mediaAnsMode = b.querySelector('.media-ans-mode')?.value || 'choice';
+          const media = (b.querySelector('.media-url-in')?.value || '').trim();
+          if (mediaAnsMode === 'choice') {
+            const opts = Array.from(b.querySelectorAll('.opt-in')).map(i => i.value.trim());
+            const colors = [...DEFAULT_OPTION_COLORS];
+            const correct = parseInt(b.querySelector('.correct-in')?.value, 10) || 0;
+            questions.push({ type, text, time, points, media, mediaAnsMode, options: opts, colors, correct });
+          } else {
+            questions.push({ type, text, time, points, media, mediaAnsMode, answer: (b.querySelector('.text-ans-in')?.value || '').trim() });
+          }
+        }
+      });
+
+      return {
+        editingQuizId,
+        owner: currentUser ? normalizeEmail(currentUser.email) : 'guest',
+        title: titleEl.value,
+        mode: modeEl.value,
+        theme: themeEl.value,
+        visibility: visEl.value,
+        questions,
+        updatedAt: Date.now()
+      };
+    }
+
+    function saveEditorDraft() {
+      const editorView = document.getElementById('view-editor');
+      if (!editorView || editorView.classList.contains('hidden')) return;
+      const payload = collectEditorDraftPayload();
+      if (!payload) return;
+      try {
+        localStorage.setItem(EDITOR_DRAFT_KEY, JSON.stringify(payload));
+      } catch (e) {}
+    }
+
+    function clearEditorDraft() {
+      try {
+        localStorage.removeItem(EDITOR_DRAFT_KEY);
+      } catch (e) {}
+    }
+
+    function restoreEditorDraftIfExists(targetQuizId = null) {
+      const draft = readSafeJson(EDITOR_DRAFT_KEY, null);
+      if (!draft || typeof draft !== 'object') return false;
+      const draftOwner = draft.owner || 'guest';
+      const curOwner = currentUser ? normalizeEmail(currentUser.email) : 'guest';
+      if (draftOwner !== curOwner) return false;
+      if ((draft.editingQuizId || null) !== (targetQuizId || null)) return false;
+
+      const hasContent =
+        (draft.title && draft.title.trim().length > 0) ||
+        (Array.isArray(draft.questions) && draft.questions.some(q =>
+          (q.text && q.text.trim()) ||
+          (q.answer && q.answer.trim()) ||
+          (q.media && q.media.trim()) ||
+          (Array.isArray(q.options) && q.options.some(o => o && o.trim()))
+        ));
+      if (!hasContent) return false;
+
+      editingQuizId = draft.editingQuizId || null;
+      document.getElementById('quizTitle').value = draft.title || '';
+      document.getElementById('quizModeSelect').value = draft.mode || 'game';
+      document.getElementById('quizThemeSelect').value = draft.theme || 'theme-default';
+      document.getElementById('quizVisibility').value = draft.visibility || 'public';
+      applyQuizTheme(draft.theme || 'theme-default');
+      document.getElementById('questionsContainer').innerHTML = '';
+      (draft.questions || []).forEach(q => addQuestionBlock(q.type || 'choice', q));
+      toggleTestModeHints();
+      return true;
+    }
+
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyDzdsT4N4y1HO3eYK6e2_DlGaApRiH2P24",
+      authDomain: "eduarena-486bf.firebaseapp.com",
+      databaseURL: "https://eduarena-486bf-default-rtdb.europe-west1.firebasedatabase.app",
+      projectId: "eduarena-486bf",
+      storageBucket: "eduarena-486bf.firebasestorage.app",
+      messagingSenderId: "810601261584",
+      appId: "1:810601261584:web:bcb370b86df3fbf708b895",
+      measurementId: "G-40HQ9J5Z79"
+    };
+
+    let fbDb = null;
+    if (typeof firebase !== "undefined" && FIREBASE_CONFIG.databaseURL) {
+      try {
+        firebase.initializeApp(FIREBASE_CONFIG);
+        fbDb = firebase.database();
+        fbDb.ref("eduarena/sessions").on("value", (snap) => {
+          const remoteSess = snap.val();
+          if (remoteSess && typeof remoteSess === "object") {
+            liveSessions = remoteSess;
+            localStorage.setItem(STORAGE_KEYS.sessions, JSON.stringify(liveSessions));
+            syncFromStorageEvent();
+          }
+        });
+        fbDb.ref("eduarena/quizzes").on("value", (snap) => {
+          const remoteQ = snap.val();
+          if (Array.isArray(remoteQ) && remoteQ.length) {
+            quizzes = remoteQ;
+            localStorage.setItem(STORAGE_KEYS.quizzes, JSON.stringify(quizzes));
+            syncFromStorageEvent();
+          }
+        });
+        fbDb.ref("eduarena/users").on("value", (snap) => {
+          const remoteU = snap.val();
+          if (Array.isArray(remoteU) && remoteU.length) {
+            users = remoteU;
+            localStorage.setItem(STORAGE_KEYS.users, JSON.stringify(users));
+            syncFromStorageEvent();
+          }
+        });
+      } catch (e) { console.error(e); }
+    }
+
+    function pushFirebaseData() {
+      if (!fbDb) return;
+      try {
+        fbDb.ref("eduarena/sessions").set(liveSessions);
+        fbDb.ref("eduarena/quizzes").set(quizzes);
+        fbDb.ref("eduarena/users").set(users);
+      } catch (e) {}
+    }
+
+    function saveData() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.users, JSON.stringify(users));
+        localStorage.setItem(STORAGE_KEYS.quizzes, JSON.stringify(quizzes));
+        localStorage.setItem(STORAGE_KEYS.current, JSON.stringify(currentUser));
+        localStorage.setItem(STORAGE_KEYS.sessions, JSON.stringify(liveSessions));
+        localStorage.setItem(STORAGE_KEYS.archive, JSON.stringify({
+          version: APP_DATA_VERSION, savedAt: new Date().toISOString(), users, quizzes, currentUser
+        }));
+        if (arenaChannel) arenaChannel.postMessage({ type: "DATA_UPDATED" });
+        pushFirebaseData();
+      } catch (err) { console.error(err); }
+    }
+
+    const arenaChannel = (typeof BroadcastChannel !== "undefined") ? new BroadcastChannel("eduarena_sync_channel") : null;
+
+    function syncFromStorageEvent() {
+      users = readSafeJson(STORAGE_KEYS.users, []);
+      quizzes = readSafeJson(STORAGE_KEYS.quizzes, []);
+      currentUser = readSafeJson(STORAGE_KEYS.current, null);
+      liveSessions = readSafeJson(STORAGE_KEYS.sessions, {});
+  
+    document.getElementById('view-editor')?.addEventListener('input', saveEditorDraft);
+    document.getElementById('view-editor')?.addEventListener('change', saveEditorDraft);
+    window.addEventListener('beforeunload', saveEditorDraft);
+
+
+    const FX_SETTINGS_KEY = "ea_fx_settings_v1";
+    function getFxSettings() {
+      return readSafeJson(FX_SETTINGS_KEY, {
+        bubbles: true,
+        snow: false,
+        nyLights: false,
+        autumn: false,
+        spring: false,
+        summer: false
+      });
+    }
+    function syncFxCheckboxes() {
+      const fx = getFxSettings();
+      const map = {
+        fxBubblesChk: 'bubbles',
+        fxSnowChk: 'snow',
+        fxNyLightsChk: 'nyLights',
+        fxAutumnChk: 'autumn',
+        fxSpringChk: 'spring',
+        fxSummerChk: 'summer'
+      };
+      Object.entries(map).forEach(([id, key]) => {
+        const el = document.getElementById(id);
+        if (el) el.checked = !!fx[key];
+      });
+    }
+    function applyFxSettings() {
+      const fx = getFxSettings();
+      const bubblesEl = document.getElementById('bubblesBg');
+      if (bubblesEl) bubblesEl.style.display = fx.bubbles ? 'block' : 'none';
+
+      const layer = document.getElementById('seasonFxLayer');
+      if (!layer) return;
+      layer.innerHTML = '';
+
+      if (fx.nyLights) {
+        const bar = document.createElement('div');
+        bar.className = 'ny-lights';
+        for (let i = 0; i < 18; i++) {
+          const bulb = document.createElement('span');
+          bulb.className = 'ny-light-bulb';
+          bar.appendChild(bulb);
+        }
+        layer.appendChild(bar);
+
+        const ground = document.createElement('div');
+        ground.className = 'winter-ground';
+        layer.appendChild(ground);
+
+        const tree = document.createElement('div');
+        tree.className = 'winter-tree';
+        tree.textContent = '🎄';
+        layer.appendChild(tree);
+      }
+
+      if (fx.summer) {
+        const sun = document.createElement('div');
+        sun.className = 'summer-sun';
+        sun.textContent = '☀️';
+        layer.appendChild(sun);
+      }
+
+      const spawnParticles = (symbols, count, minDur, maxDur, minSize, maxSize) => {
+        for (let i = 0; i < count; i++) {
+          const p = document.createElement('span');
+          p.className = 'fx-particle';
+          p.textContent = symbols[i % symbols.length];
+          p.style.left = Math.random() * 98 + '%';
+          p.style.fontSize = (minSize + Math.random() * (maxSize - minSize)) + 'px';
+          p.style.animationDuration = (minDur + Math.random() * (maxDur - minDur)) + 's';
+          p.style.animationDelay = (-Math.random() * maxDur) + 's';
+          layer.appendChild(p);
+        }
+      };
+
+      if (fx.snow) spawnParticles(['❄️', '❅', '✻', '•'], 28, 7, 14, 14, 26);
+      if (fx.autumn) spawnParticles(['🍂', '🍁', '🍃'], 20, 8, 15, 18, 28);
+      if (fx.spring) spawnParticles(['🌸', '🌼', '🌺'], 20, 8, 15, 16, 26);
+      if (fx.summer) spawnParticles(['✨', '⭐', '🌟'], 14, 7, 13, 14, 22);
+    }
+    function saveFxSettings() {
+      const fx = {
+        bubbles: !!document.getElementById('fxBubblesChk')?.checked,
+        snow: !!document.getElementById('fxSnowChk')?.checked,
+        nyLights: !!document.getElementById('fxNyLightsChk')?.checked,
+        autumn: !!document.getElementById('fxAutumnChk')?.checked,
+        spring: !!document.getElementById('fxSpringChk')?.checked,
+        summer: !!document.getElementById('fxSummerChk')?.checked
+      };
+      localStorage.setItem(FX_SETTINGS_KEY, JSON.stringify(fx));
+      applyFxSettings();
+      setStatus('adminFxMsg', 'Էֆեկտների կարգավորումները պահպանվեցին', 'ok');
+    }
+    function applySeasonPreset(preset) {
+      const fx = { bubbles: false, snow: false, nyLights: false, autumn: false, spring: false, summer: false };
+      if (preset === 'winter') { fx.snow = true; fx.nyLights = true; applyQuizTheme('theme-winter'); }
+      else if (preset === 'spring') { fx.spring = true; fx.bubbles = true; applyQuizTheme('theme-spring'); }
+      else if (preset === 'summer') { fx.summer = true; fx.bubbles = true; applyQuizTheme('theme-summer'); }
+      else if (preset === 'autumn') { fx.autumn = true; applyQuizTheme('theme-autumn'); }
+      else { applyQuizTheme('theme-default'); }
+      localStorage.setItem(FX_SETTINGS_KEY, JSON.stringify(fx));
+      syncFxCheckboxes();
+      applyFxSettings();
+      setStatus('adminFxMsg', 'Սեզոնային ռեժիմը կիրառվեց', 'ok');
+    }
+
+    syncFxCheckboxes();
+    applyFxSettings();
+    updateNav();
+      if (!document.getElementById("view-dashboard").classList.contains("hidden")) renderDashboard();
+      if (!document.getElementById("view-public").classList.contains("hidden")) renderPublicQuizzes();
+      if (!document.getElementById("view-host").classList.contains("hidden") && activeSessionCode) {
+        renderHostPlayersBoard(activeSessionCode);
+        syncPlayerWithHostSession();
+      } else if (joinedSessionCode) {
+        syncPlayerWithHostSession();
+      }
+    }
+
+    window.addEventListener("storage", (e) => {
+      if (e.key && Object.values(STORAGE_KEYS).includes(e.key)) syncFromStorageEvent();
+    });
+    if (arenaChannel) {
+      arenaChannel.onmessage = (event) => {
+        if (event.data && event.data.type === "DATA_UPDATED") syncFromStorageEvent();
+      };
+    }
+
+    function showView(name) {
+      document.querySelectorAll('main > section').forEach(s => s.classList.add('hidden'));
+      document.getElementById('view-' + name).classList.remove('hidden');
+      if (name === 'home') { applyQuizTheme('theme-default'); setStatus('joinStatusMsg', ''); }
+      if (name === 'dashboard') { applyQuizTheme('theme-default'); renderDashboard(); }
+      if (name === 'public') { applyQuizTheme('theme-default'); renderPublicQuizzes(); }
+      if (name === 'host' && activeSessionCode && liveSessions[activeSessionCode]) {
+        const q = quizzes.find(item => item.id === liveSessions[activeSessionCode].quizId);
+        applyQuizTheme(q && q.theme ? q.theme : 'theme-default');
+        renderHostPlayersBoard(activeSessionCode);
+      }
+    }
+
+    function returnHome() {
+      stopPlayerSync();
+      joinedSessionCode = null;
+      joinedPlayerId = null;
+      showView('home');
+    }
+
+    function updateNav() {
+      const logged = !!currentUser;
+      document.getElementById('dashNavBtn').classList.toggle('hidden', !logged);
+      document.getElementById('logoutBtn').classList.toggle('hidden', !logged);
+      document.getElementById('authNavBtn').classList.toggle('hidden', logged);
+    }
+
+    let tempRegCode = '';
+    function switchAuthTab(tab) {
+      document.getElementById('loginForm').classList.toggle('hidden', tab !== 'login');
+      document.getElementById('signupForm').classList.toggle('hidden', tab !== 'signup');
+      document.getElementById('tabLogin').classList.toggle('secondary', tab !== 'login');
+      document.getElementById('tabSignup').classList.toggle('secondary', tab !== 'signup');
+      setStatus('loginStatusMsg', '');
+      setStatus('signupStatusMsg', '');
+    }
+
+    function isValidEmailFormat(email) {
+      return /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test((email || '').trim());
+    }
+    function normalizeUsername(val) { return (val || '').trim().replace(/^@+/, '').toLowerCase(); }
+    function normalizeEmail(val) { return (val || '').trim().toLowerCase(); }
+
+    function sendVerifyCode() {
+      const email = normalizeEmail(document.getElementById('regEmail').value);
+      const name = document.getElementById('regName').value.trim();
+      const username = normalizeUsername(document.getElementById('regUsername').value);
+      const pass = document.getElementById('regPass').value;
+
+      users = readSafeJson(STORAGE_KEYS.users, []);
+      if (users.find(u => normalizeEmail(u.email) === email || (u.username && normalizeUsername(u.username) === username))) {
+        setStatus('signupStatusMsg', 'Այս էլ. հասցեով կամ օգտանունով արդեն գրանցված տվյալ կա', 'error');
+        return;
+      }
+      if (!name || !username || !isValidEmailFormat(email) || !pass) {
+        setStatus('signupStatusMsg', 'Լրացրեք բոլոր դաշտերը ճիշտ ձևաչափով', 'error');
+        return;
+      }
+
+      tempRegCode = generateRandomCode6();
+      const btn = document.getElementById('sendCodeBtn');
+      btn.disabled = true;
+      setStatus('signupStatusMsg', 'Հաստատման կոդն ուղարկվում է...', '');
+
+      emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
+        to_email: email, to_name: name, verify_code: tempRegCode
+      }).then(() => {
+        btn.disabled = false;
+        document.getElementById('verifyBox').classList.remove('hidden');
+        setStatus('signupStatusMsg', 'Հաստատման կոդն ուղարկվել է ձեր էլ. հասցեին', 'ok');
+      }).catch((err) => {
+        btn.disabled = false; console.error(err);
+        setStatus('signupStatusMsg', 'Չհաջողվեց ուղարկել կոդը', 'error');
+      });
+    }
+
+    function confirmSignup() {
+      const entered = document.getElementById('verifyCodeInput').value.trim();
+      if (!tempRegCode || entered !== tempRegCode) {
+        setStatus('signupStatusMsg', 'Սխալ հաստատման կոդ', 'error');
+        return;
+      }
+      const user = {
+        name: document.getElementById('regName').value.trim(),
+        username: normalizeUsername(document.getElementById('regUsername').value),
+        email: normalizeEmail(document.getElementById('regEmail').value),
+        pass: document.getElementById('regPass').value,
+        photo: '',
+        registeredAt: new Date().toLocaleString('hy-AM')
+      };
+      users.push(user);
+      currentUser = user;
+      tempRegCode = '';
+      saveData();
+      updateNav();
+      showView('dashboard');
+    }
+
+    function handleLogin() {
+      const rawIdentifier = document.getElementById('loginEmail').value.trim();
+      const pass = document.getElementById('loginPass').value;
+      if (!rawIdentifier || !pass) {
+        setStatus('loginStatusMsg', 'Մուտքագրեք տվյալները և գաղտնաբառը', 'error');
+        return;
+      }
+      const normEmail = normalizeEmail(rawIdentifier);
+      const normUser = normalizeUsername(rawIdentifier);
+      users = readSafeJson(STORAGE_KEYS.users, []);
+      const found = users.find(u =>
+        (normalizeEmail(u.email) === normEmail || (u.username && normalizeUsername(u.username) === normUser)) &&
+        u.pass === pass
+      );
+      if (!found) {
+        setStatus('loginStatusMsg', 'Սխալ տվյալներ կամ գաղտնաբառ', 'error');
+        return;
+      }
+      currentUser = found;
+      setStatus('loginStatusMsg', '');
+      saveData();
+      updateNav();
+      showView('dashboard');
+    }
+
+    let tempResetCode = '';
+    let tempResetEmail = '';
+    function openForgotPasswordBox() {
+      document.getElementById('forgotPassBox').classList.toggle('hidden');
+      setStatus('resetStatusMsg', '');
+    }
+    function sendResetCode() {
+      const email = normalizeEmail(document.getElementById('resetEmailInput').value);
+      const existing = readSafeJson(STORAGE_KEYS.users, []).find(u => normalizeEmail(u.email) === email);
+      if (!existing) { setStatus('resetStatusMsg', 'Օգտատերը չի գտնվել', 'error'); return; }
+      tempResetCode = generateRandomCode6(); tempResetEmail = email;
+      emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
+        to_email: email, to_name: existing.name || 'user', verify_code: tempResetCode
+      }).then(() => {
+        document.getElementById('resetVerifyStep').classList.remove('hidden');
+        setStatus('resetStatusMsg', 'Հաստատման կոդն ուղարկվել է', 'ok');
+      }).catch(() => setStatus('resetStatusMsg', 'Չհաջողվեց ուղարկել կոդը', 'error'));
+    }
+    function confirmPasswordReset() {
+      if (document.getElementById('resetCodeInput').value.trim() !== tempResetCode) return;
+      const newPass = document.getElementById('newPasswordInput').value;
+      users = readSafeJson(STORAGE_KEYS.users, []);
+      const idx = users.findIndex(u => normalizeEmail(u.email) === tempResetEmail);
+      if (idx !== -1) { users[idx].pass = newPass; saveData(); }
+      document.getElementById('forgotPassBox').classList.add('hidden');
+      setStatus('loginStatusMsg', 'Գաղտնաբառը թարմացվել է', 'ok');
+    }
+
+    function toggleEditProfileName() { document.getElementById('editNameBox').classList.toggle('hidden'); }
+    function saveProfileName() {
+      const v = document.getElementById('editFullNameInput').value.trim();
+      if (!v || !currentUser) return;
+      currentUser.name = v;
+      const idx = users.findIndex(u => normalizeEmail(u.email) === normalizeEmail(currentUser.email));
+      if (idx !== -1) users[idx].name = v;
+      document.getElementById('profileName').textContent = v;
+      document.getElementById('editNameBox').classList.add('hidden');
+      saveData();
+    }
+    function toggleEditProfileUsername() { document.getElementById('editUsernameBox').classList.toggle('hidden'); }
+    function saveProfileUsername() {
+      const v = normalizeUsername(document.getElementById('editUsernameInput').value);
+      if (!v || !currentUser) return;
+      currentUser.username = v;
+      const idx = users.findIndex(u => normalizeEmail(u.email) === normalizeEmail(currentUser.email));
+      if (idx !== -1) users[idx].username = v;
+      document.getElementById('profileUsernameBadge').textContent = '@' + v;
+      document.getElementById('editUsernameBox').classList.add('hidden');
+      saveData();
+    }
+    function syncProfilePhotoUI() {
+      const img = document.getElementById('profileImg');
+      const removeBtn = document.getElementById('removeProfilePhotoBtn');
+      const hasPhoto = !!(currentUser && currentUser.photo);
+      img.src = hasPhoto ? currentUser.photo : '';
+      img.classList.toggle('hidden', !hasPhoto);
+      removeBtn.classList.toggle('hidden', !hasPhoto);
+    }
+    function handleProfilePhotoUpload(event) {
+      if (!currentUser || !event.target.files || !event.target.files[0]) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        currentUser.photo = reader.result;
+        const idx = users.findIndex(u => normalizeEmail(u.email) === normalizeEmail(currentUser.email));
+        if (idx !== -1) users[idx].photo = reader.result;
+        syncProfilePhotoUI(); saveData();
+      };
+      reader.readAsDataURL(event.target.files[0]);
+    }
+    function removeProfilePhoto() {
+      if (!currentUser) return;
+      currentUser.photo = '';
+      const idx = users.findIndex(u => normalizeEmail(u.email) === normalizeEmail(currentUser.email));
+      if (idx !== -1) users[idx].photo = '';
+      syncProfilePhotoUI(); saveData();
+    }
+    function logout() { currentUser = null; saveData(); updateNav(); showView('home'); }
+
+    function renderDashboard() {
+      if (!currentUser) return showView('auth');
+      document.getElementById('profileName').textContent = currentUser.name;
+      document.getElementById('profileUsernameBadge').textContent = '@' + (currentUser.username || 'user');
+      document.getElementById('profileEmail').textContent = currentUser.email;
+      syncProfilePhotoUI();
+
+      const list = document.getElementById('myQuizzesList');
+      list.innerHTML = '';
+      const mine = quizzes.filter(q => normalizeEmail(q.owner) === normalizeEmail(currentUser.email));
+      mine.forEach(q => {
+        const isTest = q.mode === 'test';
+        const div = document.createElement('div');
+        div.className = 'quiz-item';
+        div.innerHTML = `
+          <div>
+            <span class="badge ${isTest ? 'test' : ''}">${isTest ? 'Թեստ' : 'Խաղ'}</span>
+            <span class="badge ${q.visibility}">${q.visibility === 'public' ? 'Հրապարակված' : 'Փակ'}</span>
+            <span class="badge">${(q.questions || []).length}</span>
+          </div>
+          <h4 style="margin:6px 0;">${escapeHtml(q.title)}</h4>
+          <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:6px;">
+            <button type="button" class="secondary" onclick="openEditor('${q.id}')">✎</button>
+            <button type="button" class="warning" onclick="openHostRoom('${q.id}')">Վարել</button>
+            <button type="button" class="danger" onclick="deleteUserQuiz('${q.id}')">✕</button>
+          </div>
+        `;
+        list.appendChild(div);
+      });
+    }
+
+    function deleteUserQuiz(quizId) {
+      quizzes = quizzes.filter(q => q.id !== quizId);
+      Object.keys(liveSessions).forEach(code => {
+        if (liveSessions[code] && liveSessions[code].quizId === quizId) delete liveSessions[code];
+      });
+      saveData();
+      if (!document.getElementById('view-dashboard').classList.contains('hidden')) renderDashboard();
+    }
+
+    function renderPublicQuizzes() {
+      const list = document.getElementById('publicQuizzesList');
+      list.innerHTML = '';
+      quizzes.filter(q => q.visibility === 'public').forEach(q => {
+        const isTest = q.mode === 'test';
+        const div = document.createElement('div');
+        div.className = 'quiz-item';
+        div.innerHTML = `
+          <div>
+            <span class="badge ${isTest ? 'test' : ''}">${isTest ? 'Թեստ' : 'Խաղ'}</span>
+            <span class="badge">${(q.questions || []).length}</span>
+          </div>
+          <h4 style="margin:6px 0;">${escapeHtml(q.title)}</h4>
+          <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:8px;">
+            <button type="button" class="warning" onclick="openHostRoom('${q.id}')">Վարել</button>
+            <button type="button" class="success" onclick="launchSoloQuiz('${q.id}')">Խաղալ</button>
+          </div>
+        `;
+        list.appendChild(div);
+      });
+    }
+
+    let editingQuizId = null;
+    let lastCreatedQuizId = null;
+
+    function openEditor(quizId = null, defaultMode = 'game') {
+      editingQuizId = quizId || null;
+      if (restoreEditorDraftIfExists(editingQuizId)) {
+        showView('editor');
+        return;
+      }
+      document.getElementById('questionsContainer').innerHTML = '';
+      if (editingQuizId) {
+        const existing = quizzes.find(q => q.id === editingQuizId);
+        if (existing) {
+          document.getElementById('quizTitle').value = existing.title || '';
+          document.getElementById('quizModeSelect').value = existing.mode || 'game';
+          document.getElementById('quizThemeSelect').value = existing.theme || 'theme-default';
+          document.getElementById('quizVisibility').value = existing.visibility || 'public';
+          applyQuizTheme(existing.theme || 'theme-default');
+          (existing.questions || []).forEach(q => addQuestionBlock(q.type || 'choice', q));
+          toggleTestModeHints();
+          showView('editor');
+          return;
+        }
+      }
+      document.getElementById('quizTitle').value = '';
+      document.getElementById('quizModeSelect').value = defaultMode;
+      document.getElementById('quizThemeSelect').value = 'theme-default';
+      document.getElementById('quizVisibility').value = defaultMode === 'test' ? 'private' : 'public';
+      applyQuizTheme('theme-default');
+      addQuestionBlock('choice');
+      toggleTestModeHints();
+      showView('editor');
+    }
+
+    function toggleTestModeHints() {
+      const isTest = document.getElementById('quizModeSelect').value === 'test';
+      document.querySelectorAll('.points-wrap').forEach(el => el.style.display = isTest ? 'inline-flex' : 'none');
+    }
+
+    function setCircleCorrect(btn) {
+      const box = btn.closest('.q-box');
+      box.querySelectorAll('.correct-circle').forEach(c => c.classList.remove('active'));
+      btn.classList.add('active');
+      const hiddenInput = box.querySelector('.correct-in');
+      if (hiddenInput) hiddenInput.value = btn.dataset.idx;
+    }
+
+    function updateOptRowColor(colorInput) {
+      const row = colorInput.closest('.q-opt-row');
+      if (row) row.style.background = colorInput.value;
+    }
+
+    function toggleMediaAnswerType(sel) {
+      const box = sel.closest('.q-box');
+      const isChoice = sel.value === 'choice';
+      box.querySelector('.media-choice-wrap').classList.toggle('hidden', !isChoice);
+      box.querySelector('.media-text-wrap').classList.toggle('hidden', isChoice);
+    }
+
+    function addQuestionBlock(type, data = null) {
+      const box = document.createElement('div');
+      box.className = 'q-box';
+      box.dataset.type = type;
+
+      const isTest = document.getElementById('quizModeSelect').value === 'test';
+      const defaultTime = type === 'text' ? 60 : 15;
+      const qTime = (data && data.time) ? data.time : defaultTime;
+      const qPoints = (data && data.points) ? data.points : 1;
+      const qText = (data && data.text) ? data.text : '';
+      const opts = (data && Array.isArray(data.options)) ? data.options : ['', '', '', ''];
+      const colors = (data && Array.isArray(data.colors)) ? data.colors : DEFAULT_OPTION_COLORS;
+      const corr = (data && typeof data.correct === 'number') ? data.correct : 0;
+
+      const buildChoiceRows = () => `
+        <div class="grid-2" style="margin-top:10px; gap:10px;">
+          ${[0,1,2,3].map(i => `
+            <div class="q-opt-row" style="background:${escapeAttr(colors[i] || DEFAULT_OPTION_COLORS[i])};">
+              <input type="text" class="opt-in" placeholder="Տարբերակ ${i+1}" value="${escapeAttr(opts[i] || '')}" />
+              <span class="correct-circle ${corr === i ? 'active' : ''}" data-idx="${i}" onclick="setCircleCorrect(this)" title="Նշել որպես ճիշտ պատասխան">✓</span>
+            </div>
+          `).join('')}
+        </div>
+        <input type="hidden" class="correct-in" value="${corr}" />
+      `;
+
+      let extra = '';
+      if (type === 'choice') {
+        extra = buildChoiceRows();
+      } else if (type === 'text') {
+        extra = `
+          <div style="margin-top:10px;">
+            <label style="font-size:0.86rem; font-weight:600; color:#475569;">Ճիշտ պատասխանը (գրովի)</label>
+            <input type="text" class="text-ans-in" placeholder="Գրեք ճիշտ պատասխանը" value="${escapeAttr((data && data.answer) || '')}" style="width:100%; margin-top:4px;" />
+          </div>`;
+      } else {
+        const mediaAnsMode = (data && data.mediaAnsMode) ? data.mediaAnsMode : 'choice';
+        extra = `
+          <div style="margin-top:10px;">
+            <label style="font-size:0.86rem; font-weight:600; color:#475569;">Վիդեոյի կամ նկարի հղումը (ավտոմատ կբացվի խաղացողների մոտ)</label>
+            <input type="text" class="media-url-in" placeholder="https://www.youtube.com/watch?v=..." value="${escapeAttr((data && data.media) || '')}" style="width:100%; margin-top:4px;" />
+          </div>
+          <div style="margin-top:10px; display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <label style="font-size:0.86rem; font-weight:600; color:#475569;">Պատասխանի ձևը՝</label>
+            <select class="media-ans-mode" onchange="toggleMediaAnswerType(this)">
+              <option value="choice" ${mediaAnsMode === 'choice' ? 'selected' : ''}>Նշովի տարբերակներով</option>
+              <option value="text" ${mediaAnsMode === 'text' ? 'selected' : ''}>Գրովի պատասխանով</option>
+            </select>
+          </div>
+          <div class="media-choice-wrap ${mediaAnsMode === 'choice' ? '' : 'hidden'}">
+            ${buildChoiceRows()}
+          </div>
+          <div class="media-text-wrap ${mediaAnsMode === 'text' ? '' : 'hidden'}" style="margin-top:10px;">
+            <input type="text" class="text-ans-in" placeholder="Գրեք ճիշտ պատասխանը" value="${escapeAttr((data && data.answer) || '')}" style="width:100%;" />
+          </div>`;
+      }
+
+      const typeLabel = type === 'choice' ? 'Նշովի հարց' : (type === 'text' ? 'Գրովի հարց' : 'Վիդեո / Նկար հարց');
+      box.innerHTML = `
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:10px;">
+            <span class="badge">${typeLabel}</span>
+            <label style="display:inline-flex; align-items:center; gap:6px; font-size:0.88rem; font-weight:600;">
+              <input type="number" class="time-in" value="${qTime}" min="5" max="300" style="width:74px;" />
+              <span>Ընտրեք վայրկյանը</span>
+            </label>
+            <label class="points-wrap" style="display:${isTest ? 'inline-flex' : 'none'}; align-items:center; gap:6px; font-size:0.88rem; font-weight:700; color:#92400e;">
+              <span>Միավոր՝</span>
+              <input type="number" class="points-in" value="${qPoints}" min="1" max="100" style="width:66px; border-color:#f59e0b;" />
+            </label>
+          </div>
+          <button type="button" class="danger" onclick="this.closest('.q-box').remove()" style="padding:4px 10px;">✕</button>
+        </div>
+        <input type="text" class="q-text-in" placeholder="Գրեք հարցը" value="${escapeAttr(qText)}" style="width:100%; font-weight:600; font-size:1rem;" />
+        ${extra}
+      `;
+      document.getElementById('questionsContainer').appendChild(box);
+    }
+
+    function escapeAttr(val) {
+      return String(val || '').replace(/"/g, '&quot;');
+    }
+
+    function saveQuiz() {
+      const title = document.getElementById('quizTitle').value.trim();
+      if (!title) return;
+      const mode = document.getElementById('quizModeSelect').value || 'game';
+      const blocks = document.querySelectorAll('#questionsContainer .q-box');
+      const questions = [];
+      blocks.forEach(b => {
+        const type = b.dataset.type;
+        const text = b.querySelector('.q-text-in').value.trim();
+        const time = parseInt(b.querySelector('.time-in').value, 10) || (type === 'text' ? 60 : 15);
+        const points = parseInt(b.querySelector('.points-in')?.value, 10) || 1;
+        if (type === 'choice') {
+          const opts = Array.from(b.querySelectorAll('.opt-in')).map(i => i.value.trim());
+          const colors = [...DEFAULT_OPTION_COLORS];
+          const correct = parseInt(b.querySelector('.correct-in').value, 10) || 0;
+          questions.push({ type, text, time, points, options: opts, colors, correct });
+        } else if (type === 'text') {
+          questions.push({ type, text, time, points, answer: b.querySelector('.text-ans-in').value.trim() });
+        } else {
+          const mediaAnsMode = b.querySelector('.media-ans-mode').value;
+          const media = b.querySelector('.media-url-in').value.trim();
+          if (mediaAnsMode === 'choice') {
+            const opts = Array.from(b.querySelectorAll('.opt-in')).map(i => i.value.trim());
+            const colors = [...DEFAULT_OPTION_COLORS];
+            const correct = parseInt(b.querySelector('.correct-in').value, 10) || 0;
+            questions.push({ type, text, time, points, media, mediaAnsMode, options: opts, colors, correct });
+          } else {
+            questions.push({ type, text, time, points, media, mediaAnsMode, answer: b.querySelector('.text-ans-in').value.trim() });
+          }
+        }
+      });
+
+      const theme = document.getElementById('quizThemeSelect').value || 'theme-default';
+      const visibility = document.getElementById('quizVisibility').value;
+
+      if (editingQuizId) {
+        const idx = quizzes.findIndex(q => q.id === editingQuizId);
+        if (idx !== -1) {
+          quizzes[idx] = { ...quizzes[idx], title, mode, theme, visibility, questions };
+          lastCreatedQuizId = quizzes[idx].id;
+        }
+        editingQuizId = null;
+        clearEditorDraft();
+        saveData();
+        showView('dashboard');
+        return;
+      }
+
+      const id = generateRandomCode6();
+      lastCreatedQuizId = id;
+      quizzes.push({
+        id, title, mode, theme,
+        owner: currentUser ? normalizeEmail(currentUser.email) : 'guest',
+        visibility, questions
+      });
+      clearEditorDraft();
+      saveData();
+      document.getElementById('publishModal').classList.remove('hidden');
+    }
+
+    function setLastQuizVisibility(vis) {
+      const q = quizzes.find(x => x.id === lastCreatedQuizId);
+      if (q) q.visibility = vis;
+      saveData();
+      closeModal('publishModal');
+      showView('dashboard');
+    }
+
+    /* ========= ՎԱՐԵԼ ԽԱՂԸ / ԹԵՍՏԸ ========= */
+    let activeSessionCode = null;
+    let hostQuestionTimer = null;
+
+    function createSessionForQuiz(quizId) {
+      const code = generateRandomCode6();
+      const nonce = generateSessionNonce();
+      liveSessions[code] = {
+        code, quizId, nonce, status: 'lobby',
+        currentQIndex: 0, questionDuration: 15, questionStartedAt: 0, players: []
+      };
+      saveData();
+      return code;
+    }
+
+    function getSessionJoinUrl(code, nonce) {
+      const base = (window.location.origin && window.location.origin !== 'null')
+        ? `${window.location.origin}${window.location.pathname}`
+        : window.location.href.split('?')[0];
+      return `${base}?join=${encodeURIComponent(code)}&s=${encodeURIComponent(nonce)}`;
+    }
+
+    function openHostRoom(quizId) {
+      clearInterval(hostQuestionTimer);
+      const found = quizzes.find(q => q.id === quizId);
+      if (!found) return;
+      const sessionCode = createSessionForQuiz(quizId);
+      activeSessionCode = sessionCode;
+      document.getElementById('hostQuizTitle').textContent = found.title;
+      document.querySelector('#view-host .host-top-bar').classList.remove('hidden');
+      document.getElementById('hostPlayersBoard').classList.remove('hidden');
+      document.getElementById('hostLiveStage').classList.add('hidden');
+      renderHostSessionQR(sessionCode);
+      renderHostPlayersBoard(sessionCode);
+      applyQuizTheme(found.theme || 'theme-default');
+      showView('host');
+    }
+
+    function regenerateHostSession() {
+      clearInterval(hostQuestionTimer);
+      if (!activeSessionCode || !liveSessions[activeSessionCode]) return;
+      const quizId = liveSessions[activeSessionCode].quizId;
+      delete liveSessions[activeSessionCode];
+      const nextCode = createSessionForQuiz(quizId);
+      activeSessionCode = nextCode;
+      renderHostSessionQR(nextCode);
+      renderHostPlayersBoard(nextCode);
+    }
+
+    function renderHostSessionQR(sessionCode) {
+      const sess = liveSessions[sessionCode];
+      if (!sess) return;
+      document.getElementById('hostJoinCode').textContent = sessionCode;
+      const qrBox = document.getElementById('hostQrcode');
+      qrBox.innerHTML = '';
+      if (typeof QRCode !== 'undefined') {
+        new QRCode(qrBox, { text: getSessionJoinUrl(sessionCode, sess.nonce), width: 156, height: 156, correctLevel: QRCode.CorrectLevel.L });
+      }
+    }
+
+    function renderHostPlayersBoard(sessionCode) {
+      liveSessions = readSafeJson(STORAGE_KEYS.sessions, liveSessions);
+      const sess = liveSessions[sessionCode];
+      const board = document.getElementById('hostPlayersBoard');
+      const countEl = document.getElementById('hostPlayersCount');
+      if (!board) return;
+      board.innerHTML = '';
+      const list = (sess && Array.isArray(sess.players)) ? sess.players : [];
+      if (countEl) countEl.textContent = String(list.length);
+      list.forEach(p => {
+        const tile = document.createElement('div');
+        tile.className = 'player-tile';
+        const avatarHtml = p.photo ? `<img src="${p.photo}" alt="" />` : (p.avatar || '🦊');
+        tile.innerHTML = `<span class="player-tile-avatar">${avatarHtml}</span><div>${escapeHtml(p.nick)}</div>`;
+        board.appendChild(tile);
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function startHostSessionGame() {
+      liveSessions = readSafeJson(STORAGE_KEYS.sessions, liveSessions);
+      quizzes = readSafeJson(STORAGE_KEYS.quizzes, quizzes);
+      if (!activeSessionCode || !liveSessions[activeSessionCode]) return;
+      const sess = liveSessions[activeSessionCode];
+      const found = quizzes.find(q => q.id === sess.quizId);
+      if (!found || !found.questions || !found.questions.length) return;
+
+      document.querySelector('#view-host .host-top-bar').classList.add('hidden');
+      document.getElementById('hostPlayersBoard').classList.add('hidden');
+
+      sess.status = 'question';
+      sess.currentQIndex = 0;
+      sess.questionDuration = found.questions[0].time || 15;
+      sess.questionStartedAt = Date.now();
+      sess.players = (sess.players || []).map(p => ({ ...p, score: 0, lastEarned: 0, lastCorrect: false, answeredForQ: -1 }));
+      saveData();
+      renderHostLiveStage();
+    }
+
+    function allPlayersAnsweredCurrentQ(sess) {
+      const players = sess.players || [];
+      return players.length > 0 && players.every(p => p.answeredForQ === sess.currentQIndex);
+    }
+
+    function renderHostLiveStage() {
+      clearInterval(hostQuestionTimer);
+      liveSessions = readSafeJson(STORAGE_KEYS.sessions, liveSessions);
+      quizzes = readSafeJson(STORAGE_KEYS.quizzes, quizzes);
+      const sess = liveSessions[activeSessionCode];
+      if (!sess) return;
+      const found = quizzes.find(q => q.id === sess.quizId);
+      if (!found) return;
+
+      document.getElementById('hostLiveStage').classList.remove('hidden');
+      if (sess.status === 'finished') { renderHostFinalPodium(sess); return; }
+      const q = found.questions[sess.currentQIndex];
+      if (!q) { sess.status = 'finished'; saveData(); renderHostFinalPodium(sess); return; }
+
+      document.getElementById('hostStageProgress').textContent = `${sess.currentQIndex + 1} / ${found.questions.length}`;
+      document.getElementById('hostStageQuestionText').textContent = q.text;
+      document.getElementById('hostStageMedia').innerHTML = q.media ? getEmbedMediaHtml(q.media) : '';
+      const scoresBox = document.getElementById('hostStageScores');
+      const actionsBox = document.getElementById('hostStageActions');
+      actionsBox.innerHTML = '';
+
+      const isChoiceMode = q.type === 'choice' || (q.type === 'media' && q.mediaAnsMode !== 'text');
+      if (sess.status === 'question' && isChoiceMode && Array.isArray(q.options)) {
+        const cols = q.colors || DEFAULT_OPTION_COLORS;
+        scoresBox.innerHTML = `<div class="host-options-preview">${
+          q.options.map((opt, idx) => `<div class="host-opt-card" style="background:${cols[idx] || DEFAULT_OPTION_COLORS[idx]};">${escapeHtml(opt)}</div>`).join('')
+        }</div>`;
+      } else if (sess.status === 'question') {
+        scoresBox.innerHTML = '';
+      }
+
+      if (sess.status === 'scores') {
+        document.getElementById('hostStageTimer').textContent = '0';
+        renderHostSequentialScores(sess);
+        return;
+      }
+
+      const updateTick = () => {
+        liveSessions = readSafeJson(STORAGE_KEYS.sessions, liveSessions);
+        const curSess = liveSessions[activeSessionCode];
+        if (!curSess || curSess.status !== 'question') { clearInterval(hostQuestionTimer); return; }
+        const elapsed = Math.floor((Date.now() - curSess.questionStartedAt) / 1000);
+        const rem = Math.max(0, (curSess.questionDuration || 15) - elapsed);
+        document.getElementById('hostStageTimer').textContent = `${rem}`;
+        const answeredCount = (curSess.players || []).filter(p => p.answeredForQ === curSess.currentQIndex).length;
+        document.getElementById('hostStageStatus').textContent = `${answeredCount} / ${(curSess.players || []).length}`;
+        if (allPlayersAnsweredCurrentQ(curSess) || rem <= 0) {
+          clearInterval(hostQuestionTimer);
+          curSess.status = 'scores';
+          saveData();
+          renderHostSequentialScores(curSess);
+        }
+      };
+      updateTick();
+      hostQuestionTimer = setInterval(updateTick, 350);
+    }
+
+    function renderHostSequentialScores(sess) {
+      document.getElementById('hostStageStatus').textContent = '';
+      document.getElementById('hostStageMedia').innerHTML = '';
+      const scoresBox = document.getElementById('hostStageScores');
+      const actionsBox = document.getElementById('hostStageActions');
+      actionsBox.innerHTML = '';
+      scoresBox.innerHTML = '';
+      const ordered = [...(sess.players || [])].sort((a, b) => (b.score || 0) - (a.score || 0));
+      ordered.forEach((p, idx) => {
+        const row = document.createElement('div');
+        row.className = 'leaderboard-row';
+        const av = p.photo ? `<img src="${p.photo}" style="width:22px;height:22px;border-radius:50%;object-fit:cover;vertical-align:middle;" />` : (p.avatar || '🦊');
+        row.innerHTML = `<span>${idx + 1}. ${av} ${escapeHtml(p.nick)}</span><strong>${p.score || 0}</strong>`;
+        scoresBox.appendChild(row);
+      });
+
+      const found = quizzes.find(q => q.id === sess.quizId);
+      const isLast = !found || (sess.currentQIndex + 1 >= found.questions.length);
+      const btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'success'; btn.style.padding = '11px 22px';
+      btn.textContent = isLast ? 'Ամփոփում' : 'Հաջորդ հարցը ➔';
+      btn.onclick = () => advanceHostRound(isLast, found);
+      actionsBox.appendChild(btn);
+    }
+
+    function advanceHostRound(isLast, foundQuiz) {
+      liveSessions = readSafeJson(STORAGE_KEYS.sessions, liveSessions);
+      const sess = liveSessions[activeSessionCode];
+      if (!sess) return;
+      if (isLast) { sess.status = 'finished'; saveData(); renderHostFinalPodium(sess); return; }
+      sess.currentQIndex += 1;
+      const nextQ = foundQuiz && foundQuiz.questions[sess.currentQIndex];
+      sess.questionDuration = (nextQ && nextQ.time) || 15;
+      sess.questionStartedAt = Date.now();
+      sess.status = 'question';
+      saveData();
+      renderHostLiveStage();
+    }
+
+    function renderHostFinalPodium(sess) {
+      clearInterval(hostQuestionTimer);
+      document.getElementById('hostStageMedia').innerHTML = '';
+      const sorted = [...(sess.players || [])].sort((a, b) => (b.score || 0) - (a.score || 0));
+      const p1 = sorted[0] || { nick: 'Խաղացող 1', score: 0, avatar: FALLBACK_ANIMALS[0] };
+      const p2 = sorted[1] || { nick: 'Խաղացող 2', score: 0, avatar: FALLBACK_ANIMALS[1] };
+      const p3 = sorted[2] || { nick: 'Խաղացող 3', score: 0, avatar: FALLBACK_ANIMALS[2] };
+
+      const fmtAv = (pl) => pl.photo
+        ? `<img src="${pl.photo}" style="width:46px;height:46px;border-radius:50%;object-fit:cover;border:2px solid #fff;" />`
+        : `<span class="podium-animal-pop">${pl.avatar || '🦊'}</span>`;
+
+      document.getElementById('hostStageQuestionText').textContent = 'Ամփոփում 🏆';
+      document.getElementById('hostStageStatus').textContent = '';
+      document.getElementById('hostStageActions').innerHTML = '';
+      document.getElementById('hostStageScores').innerHTML = `
+        <div class="podium">
+          <div class="podium-place p2" id="hp2">
+            <div>🥈 2</div>
+            <div>${fmtAv(p2)}</div>
+            <div style="font-size:0.95rem;">${escapeHtml(p2.nick)}</div>
+            <div>${p2.score || 0}</div>
+          </div>
+          <div class="podium-place p1" id="hp1">
+            <div>🥇 1</div>
+            <div>${fmtAv(p1)}</div>
+            <div style="font-size:1.05rem;">${escapeHtml(p1.nick)}</div>
+            <div>${p1.score || 0}</div>
+          </div>
+          <div class="podium-place p3" id="hp3">
+            <div>🥉 3</div>
+            <div>${fmtAv(p3)}</div>
+            <div style="font-size:0.95rem;">${escapeHtml(p3.nick)}</div>
+            <div>${p3.score || 0}</div>
+          </div>
+        </div>
+      `;
+      setTimeout(() => document.getElementById('hp3')?.classList.add('podium-reveal-3'), 150);
+      setTimeout(() => document.getElementById('hp2')?.classList.add('podium-reveal-2'), 1000);
+      setTimeout(() => {
+        document.getElementById('hp1')?.classList.add('podium-reveal-1');
+        if (typeof confetti === 'function') confetti({ particleCount: 150, spread: 95, origin: { y: 0.58 } });
+      }, 1900);
+    }
+
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+    const avatars = ['🦊','🦁','🐼','🚀','🎓','⚡','🐬','🦄'];
+    let selectedAvatar = avatars[0];
+    let selectedPhoto = '';
+    const avatarPicker = document.getElementById('avatarPicker');
+    avatars.forEach((av, idx) => {
+      const span = document.createElement('span');
+      span.className = 'avatar-opt' + (idx === 0 ? ' selected' : '');
+      span.textContent = av;
+      span.onclick = () => {
+        document.querySelectorAll('.avatar-opt').forEach(a => a.classList.remove('selected'));
+        span.classList.add('selected');
+        selectedAvatar = av; selectedPhoto = ''; updateJoinPreview();
+      };
+      avatarPicker.appendChild(span);
+    });
+
+    let activeQuiz = null, currentQIndex = 0, score = 0, playerNick = '';
+    let qTimer = null, playerPollTimer = null, totalQTime = 15, timeLeft = 15, podiumTimers = [];
+    let joinedSessionCode = null, joinedPlayerId = null, renderedPlayerQIndex = -1, playerAnsweredCurrent = false, playerFinishedSummaryShown = false;
+
+    function stopPlayerSync() {
+      clearInterval(qTimer); clearInterval(playerPollTimer);
+      podiumTimers.forEach(t => clearTimeout(t)); podiumTimers = [];
+    }
+
+    function launchSoloQuiz(quizId) {
+      quizzes = readSafeJson(STORAGE_KEYS.quizzes, quizzes);
+      const found = quizzes.find(q => q.id === quizId);
+      if (!found) return;
+      joinedSessionCode = null; joinedPlayerId = null; activeQuiz = found;
+      setStatus('modalJoinStatusMsg', '');
+      document.getElementById('joinQuizBadge').textContent = found.title;
+      document.getElementById('playerNickInput').value = (currentUser && currentUser.name) ? currentUser.name : '';
+      selectedPhoto = (currentUser && currentUser.photo) ? currentUser.photo : '';
+      updateJoinPreview();
+      document.getElementById('nicknameModal').classList.remove('hidden');
+    }
+
+    function openNicknameModal() {
+      liveSessions = readSafeJson(STORAGE_KEYS.sessions, liveSessions);
+      quizzes = readSafeJson(STORAGE_KEYS.quizzes, quizzes);
+      const code = (document.getElementById('joinCodeInput').value || '').trim();
+      if (liveSessions[code]) {
+        const found = quizzes.find(q => q.id === liveSessions[code].quizId);
+        if (!found) { setStatus('joinStatusMsg', 'Սխալ կոդ', 'error'); return; }
+        joinedSessionCode = code; activeQuiz = found;
+        setStatus('joinStatusMsg', ''); setStatus('modalJoinStatusMsg', '');
+        document.getElementById('joinQuizBadge').textContent = found.title;
+        document.getElementById('playerNickInput').value = (currentUser && currentUser.name) ? currentUser.name : '';
+        selectedPhoto = (currentUser && currentUser.photo) ? currentUser.photo : '';
+        updateJoinPreview();
+        document.getElementById('nicknameModal').classList.remove('hidden');
+        return;
+      }
+      setStatus('joinStatusMsg', 'Սխալ կոդ', 'error');
+    }
+
+    function updateJoinPreview() {
+      document.getElementById('liveNickPreview').textContent = document.getElementById('playerNickInput').value.trim();
+      const prevEl = document.getElementById('liveAvatarPreview');
+      prevEl.innerHTML = selectedPhoto ? `<img src="${selectedPhoto}" style="width:36px;height:36px;border-radius:50%;object-fit:cover;" />` : selectedAvatar;
+    }
+
+    function startGameFromJoin() {
+      playerNick = document.getElementById('playerNickInput').value.trim() || 'Խաղացող';
+      liveSessions = readSafeJson(STORAGE_KEYS.sessions, liveSessions);
+      quizzes = readSafeJson(STORAGE_KEYS.quizzes, quizzes);
+      if (!activeQuiz && joinedSessionCode && liveSessions[joinedSessionCode]) {
+        activeQuiz = quizzes.find(q => q.id === liveSessions[joinedSessionCode].quizId) || null;
+      }
+      if (!activeQuiz || !Array.isArray(activeQuiz.questions) || !activeQuiz.questions.length) {
+        setStatus('modalJoinStatusMsg', 'Այս խաղում դեռ հարցեր չկան', 'error'); return;
+      }
+      stopPlayerSync(); score = 0; currentQIndex = 0; renderedPlayerQIndex = -1; playerAnsweredCurrent = false; playerFinishedSummaryShown = false;
+
+      if (joinedSessionCode) {
+        const sess = liveSessions[joinedSessionCode];
+        if (!sess) return;
+        if (!Array.isArray(sess.players)) sess.players = [];
+        joinedPlayerId = 'p_' + generateSessionNonce();
+        sess.players.push({ id: joinedPlayerId, nick: playerNick, avatar: selectedAvatar, photo: selectedPhoto, score: 0, lastEarned: 0, lastCorrect: false, answeredForQ: -1 });
+        saveData();
+        closeModal('nicknameModal');
+        applyQuizTheme(activeQuiz.theme || 'theme-default');
+        showView('play');
+        syncPlayerWithHostSession();
+        playerPollTimer = setInterval(syncPlayerWithHostSession, 350);
+        return;
+      }
+      closeModal('nicknameModal');
+      applyQuizTheme(activeQuiz.theme || 'theme-default');
+      showView('play');
+      renderSoloQuestion();
+    }
+
+    function syncPlayerWithHostSession() {
+      if (!joinedSessionCode) return;
+      liveSessions = readSafeJson(STORAGE_KEYS.sessions, liveSessions);
+      const sess = liveSessions[joinedSessionCode];
+      if (!sess || !activeQuiz) return;
+      const me = (sess.players || []).find(p => p.id === joinedPlayerId);
+      if (me) score = me.score || 0;
+
+      if (sess.status === 'lobby') {
+        clearInterval(qTimer);
+        document.getElementById('playPlayerBadge').textContent = playerNick;
+        document.getElementById('playProgress').textContent = `0 / ${activeQuiz.questions.length}`;
+        document.getElementById('playScore').textContent = `${score}`;
+        document.getElementById('playQuestionText').textContent = 'Սպասում ենք խաղավարին...';
+        document.getElementById('playMediaBox').innerHTML = '';
+        document.getElementById('playAnswerArea').innerHTML = '';
+        document.getElementById('roundScoreBox').classList.add('hidden');
+        return;
+      }
+      if (sess.status === 'question' && renderedPlayerQIndex !== sess.currentQIndex) {
+        renderedPlayerQIndex = sess.currentQIndex; playerAnsweredCurrent = false; currentQIndex = sess.currentQIndex;
+        renderSyncedQuestion(sess);
+        return;
+      }
+      if (sess.status === 'scores') {
+        clearInterval(qTimer);
+        const meNow = (sess.players || []).find(p => p.id === joinedPlayerId);
+        if (!playerAnsweredCurrent || document.getElementById('roundScoreBox').querySelector('.wait-spinner')) {
+          playerAnsweredCurrent = true;
+          showPlayerRoundResult(!!(meNow && meNow.lastCorrect), meNow ? (meNow.lastEarned || 0) : 0);
+        }
+        return;
+      }
+      if (sess.status === 'finished' && !playerFinishedSummaryShown) {
+        clearInterval(qTimer); clearInterval(playerPollTimer); playerFinishedSummaryShown = true;
+        const sorted = [...(sess.players || [])].sort((a, b) => (b.score || 0) - (a.score || 0));
+        const rank = Math.max(1, sorted.findIndex(p => p.id === joinedPlayerId) + 1);
+        showPlayerFinalSummary(score, rank);
+      }
+    }
+
+    function renderSyncedQuestion(sess) {
+      clearInterval(qTimer);
+      document.getElementById('roundScoreBox').classList.add('hidden');
+      const q = activeQuiz.questions[sess.currentQIndex];
+      if (!q) return;
+
+      document.getElementById('playPlayerBadge').textContent = playerNick;
+      document.getElementById('playProgress').textContent = `${sess.currentQIndex + 1} / ${activeQuiz.questions.length}`;
+      document.getElementById('playScore').textContent = `${score}`;
+      document.getElementById('playQuestionText').textContent = q.text;
+      document.getElementById('playMediaBox').innerHTML = q.media ? getEmbedMediaHtml(q.media) : '';
+
+      const area = document.getElementById('playAnswerArea');
+      area.classList.remove('hidden'); area.innerHTML = '';
+      const isChoiceMode = q.type === 'choice' || (q.type === 'media' && q.mediaAnsMode !== 'text');
+      if (isChoiceMode) {
+        const grid = document.createElement('div'); grid.className = 'option-grid';
+        const cols = q.colors || DEFAULT_OPTION_COLORS;
+        q.options.forEach((opt, i) => {
+          const btn = document.createElement('button');
+          btn.type = 'button'; btn.className = 'play-opt';
+          btn.style.background = cols[i] || DEFAULT_OPTION_COLORS[i];
+          btn.textContent = opt;
+          btn.onclick = () => handlePlayerSubmit(i === q.correct);
+          grid.appendChild(btn);
+        });
+        area.appendChild(grid);
+      } else {
+        area.innerHTML = `<input type="text" id="textPlayAns" placeholder="Գրեք պատասխանը" style="width:100%; max-width:340px; margin:10px 0;" />
+          <br><button type="button" class="success" onclick="checkSyncedTextAns()">Ուղարկել</button>`;
+      }
+
+      totalQTime = sess.questionDuration || q.time || 15;
+      const fill = document.getElementById('timerFill');
+      const tick = () => {
+        const elapsed = Math.floor((Date.now() - sess.questionStartedAt) / 1000);
+        timeLeft = Math.max(0, totalQTime - elapsed);
+        fill.style.width = Math.max(0, (timeLeft / Math.max(1, totalQTime)) * 100) + '%';
+        if (timeLeft <= 0 && !playerAnsweredCurrent) { clearInterval(qTimer); handlePlayerSubmit(false); }
+      };
+      tick(); qTimer = setInterval(tick, 250);
+    }
+
+    function checkSyncedTextAns() {
+      const q = activeQuiz.questions[currentQIndex];
+      const val = document.getElementById('textPlayAns').value.trim().toLowerCase();
+      handlePlayerSubmit(val === ((q && q.answer) || '').trim().toLowerCase());
+    }
+
+    function calculateQuestionPoints(q, isCorrect, leftSec, fullSec) {
+      if (!isCorrect) return 0;
+      if (activeQuiz && activeQuiz.mode === 'test') return Number(q && q.points) || 1;
+      const ratio = Math.max(0, Math.min(1, leftSec / Math.max(1, fullSec)));
+      return Math.round(500 + 500 * ratio);
+    }
+
+    function handlePlayerSubmit(isCorrect) {
+      if (playerAnsweredCurrent) return;
+      playerAnsweredCurrent = true; clearInterval(qTimer);
+      const q = activeQuiz && activeQuiz.questions[currentQIndex];
+      const earned = calculateQuestionPoints(q, isCorrect, timeLeft, totalQTime);
+      score += earned;
+      document.getElementById('playScore').textContent = `${score}`;
+      document.getElementById('playAnswerArea').classList.add('hidden');
+      if (joinedSessionCode) {
+        liveSessions = readSafeJson(STORAGE_KEYS.sessions, liveSessions);
+        const sess = liveSessions[joinedSessionCode];
+        const pl = sess && Array.isArray(sess.players) && sess.players.find(p => p.id === joinedPlayerId);
+        if (pl) { pl.score = score; pl.lastEarned = earned; pl.lastCorrect = isCorrect; pl.answeredForQ = sess.currentQIndex; saveData(); }
+      }
+      const roundBox = document.getElementById('roundScoreBox');
+      roundBox.innerHTML = `<div class="wait-spinner"></div><div style="font-size:1.1rem; font-weight:700;">Սպասեք մինչև արդյունքները ասեն...</div>`;
+      roundBox.classList.remove('hidden');
+    }
+
+    function showPlayerRoundResult(isCorrect, earned) {
+      document.getElementById('playAnswerArea').classList.add('hidden');
+      const roundBox = document.getElementById('roundScoreBox');
+      roundBox.innerHTML = isCorrect
+        ? `<div class="result-mark-correct">✓</div><div class="result-points-sub">+${earned}</div>`
+        : `<div class="result-mark-wrong">✕</div>`;
+      roundBox.classList.remove('hidden');
+    }
+
+    function showPlayerFinalSummary(finalScore, rank) {
+      showView('results');
+      document.getElementById('resultsHeading').textContent = 'Ամփոփում';
+      document.getElementById('podiumBox').innerHTML = '';
+      const rankLabel = rank === 1 ? 'Դու 1-ին տեղն ես 🥇'
+        : rank === 2 ? 'Դու 2-րդ տեղն ես 🥈'
+        : rank === 3 ? 'Դու 3-րդ տեղն ես 🥉'
+        : `Դու ${rank}-րդ տեղն ես 🏅`;
+      const box = document.getElementById('playerSummaryBox');
+      box.classList.remove('hidden');
+      box.innerHTML = `
+        <div class="rank-card-mobile ${rank <= 3 ? 'rank-' + rank : ''}">
+          <div style="font-size:3rem; margin-bottom:6px;">${selectedAvatar}</div>
+          <div style="font-size:1.6rem; font-weight:900;">${rankLabel}</div>
+          <div style="font-size:1.15rem; margin-top:6px;">${escapeHtml(playerNick)}</div>
+          <div style="font-size:2rem; font-weight:900; margin-top:10px;">${finalScore} միավոր</div>
+        </div>
+      `;
+    }
+
+    function renderSoloQuestion() {
+      clearInterval(qTimer);
+      document.getElementById('roundScoreBox').classList.add('hidden');
+      if (currentQIndex >= activeQuiz.questions.length) return showSoloResults();
+      const q = activeQuiz.questions[currentQIndex];
+      document.getElementById('playPlayerBadge').textContent = playerNick;
+      document.getElementById('playProgress').textContent = `${currentQIndex + 1} / ${activeQuiz.questions.length}`;
+      document.getElementById('playScore').textContent = `${score}`;
+      document.getElementById('playQuestionText').textContent = q.text;
+      document.getElementById('playMediaBox').innerHTML = q.media ? getEmbedMediaHtml(q.media) : '';
+
+      const area = document.getElementById('playAnswerArea');
+      area.classList.remove('hidden'); area.innerHTML = '';
+      const isChoiceMode = q.type === 'choice' || (q.type === 'media' && q.mediaAnsMode !== 'text');
+      if (isChoiceMode) {
+        const grid = document.createElement('div'); grid.className = 'option-grid';
+        const cols = q.colors || DEFAULT_OPTION_COLORS;
+        q.options.forEach((opt, i) => {
+          const btn = document.createElement('button');
+          btn.type = 'button'; btn.className = 'play-opt';
+          btn.style.background = cols[i] || DEFAULT_OPTION_COLORS[i];
+          btn.textContent = opt;
+          btn.onclick = () => submitSoloAnswer(i === q.correct);
+          grid.appendChild(btn);
+        });
+        area.appendChild(grid);
+      } else {
+        area.innerHTML = `<input type="text" id="textPlayAns" placeholder="Գրեք պատասխանը" style="width:100%; max-width:340px; margin:10px 0;" />
+          <br><button type="button" class="success" onclick="checkSoloTextAns()">Ուղարկել</button>`;
+      }
+
+      totalQTime = q.time || 15; timeLeft = totalQTime;
+      const fill = document.getElementById('timerFill'); fill.style.width = '100%';
+      qTimer = setInterval(() => {
+        timeLeft--; fill.style.width = Math.max(0, (timeLeft / totalQTime) * 100) + '%';
+        if (timeLeft <= 0) submitSoloAnswer(false);
+      }, 1000);
+    }
+
+    function checkSoloTextAns() {
+      const val = document.getElementById('textPlayAns').value.trim().toLowerCase();
+      submitSoloAnswer(val === (activeQuiz.questions[currentQIndex].answer || '').trim().toLowerCase());
+    }
+
+    function submitSoloAnswer(isCorrect) {
+      clearInterval(qTimer);
+      const q = activeQuiz.questions[currentQIndex];
+      const earned = calculateQuestionPoints(q, isCorrect, timeLeft, totalQTime);
+      score += earned;
+      document.getElementById('playScore').textContent = `${score}`;
+      document.getElementById('playAnswerArea').classList.add('hidden');
+      const isLast = currentQIndex + 1 >= activeQuiz.questions.length;
+      const roundBox = document.getElementById('roundScoreBox');
+      roundBox.innerHTML = (isCorrect ? `<div class="result-mark-correct">✓</div><div class="result-points-sub">+${earned}</div>` : `<div class="result-mark-wrong">✕</div>`) +
+        `<div style="margin-top:14px;"><button type="button" class="success" style="padding:11px 22px;" onclick="currentQIndex++; renderSoloQuestion();">${isLast ? 'Ամփոփում' : '➔'}</button></div>`;
+      roundBox.classList.remove('hidden');
+    }
+
+    function showSoloResults() {
+      showView('results');
+      document.getElementById('resultsHeading').textContent = 'Ամփոփում 🏆';
+      document.getElementById('playerSummaryBox').classList.add('hidden');
+      const podium = document.getElementById('podiumBox');
+      podium.innerHTML = `
+        <div class="podium-place p2" id="sp2">
+          <div>🥈 2</div>
+          <div class="podium-animal-pop">🦁</div>
+          <div>Խաղացող 2</div>
+          <div>${Math.max(0, Math.round(score * 0.72))}</div>
+        </div>
+        <div class="podium-place p1" id="sp1">
+          <div>🥇 1</div>
+          <div class="podium-animal-pop">${selectedAvatar}</div>
+          <div>${escapeHtml(playerNick)}</div>
+          <div>${score}</div>
+        </div>
+        <div class="podium-place p3" id="sp3">
+          <div>🥉 3</div>
+          <div class="podium-animal-pop">🐼</div>
+          <div>Խաղացող 3</div>
+          <div>${Math.max(0, Math.round(score * 0.45))}</div>
+        </div>
+      `;
+      setTimeout(() => document.getElementById('sp3')?.classList.add('podium-reveal-3'), 150);
+      setTimeout(() => document.getElementById('sp2')?.classList.add('podium-reveal-2'), 1000);
+      setTimeout(() => {
+        document.getElementById('sp1')?.classList.add('podium-reveal-1');
+        if (typeof confetti === 'function') confetti({ particleCount: 150, spread: 95, origin: { y: 0.58 } });
+      }, 1900);
+    }
+
+    /* ========= ԱԴՄԻՆԻՍՏՐԱՏՈՐ ========= */
+    function switchAdminTab(tab) {
+      document.getElementById('adminUsersSection').classList.toggle('hidden', tab !== 'users');
+      document.getElementById('adminQuizzesSection').classList.toggle('hidden', tab !== 'quizzes');
+      document.getElementById('adminTabUsers').classList.toggle('secondary', tab !== 'users');
+      document.getElementById('adminTabQuizzes').classList.toggle('secondary', tab !== 'quizzes');
+    }
+
+    const ADMIN_CREDS_KEY = "ea_admin_creds_v1";
+    function getAdminCreds() {
+      return readSafeJson(ADMIN_CREDS_KEY, { user: 'Ալեն Գրիգորյան 2027', pass: 'admin 2027' });
+    }
+    function saveAdminCredentials() {
+      const u = document.getElementById('adminEditUser').value.trim();
+      const p = document.getElementById('adminEditPass').value.trim();
+      if (!u || !p) {
+        setStatus('adminCredsMsg', 'Լրացրեք թե՛ մուտքանունը, թե՛ գաղտնաբառը', 'error');
+        return;
+      }
+      localStorage.setItem(ADMIN_CREDS_KEY, JSON.stringify({ user: u, pass: p }));
+      setStatus('adminCredsMsg', 'Ադմինի մուտքանունն ու գաղտնաբառը պահպանվեցին', 'ok');
+    }
+
+    function loginAdmin() {
+      const u = document.getElementById('adminUser').value.trim();
+      const p = document.getElementById('adminPass').value.trim();
+      const creds = getAdminCreds();
+      if (u === creds.user && p === creds.pass) {
+        users = readSafeJson(STORAGE_KEYS.users, []);
+        quizzes = readSafeJson(STORAGE_KEYS.quizzes, []);
+        document.getElementById('adminLoginBox').classList.add('hidden');
+        document.getElementById('adminContent').classList.remove('hidden');
+        document.getElementById('adminEditUser').value = creds.user;
+        document.getElementById('adminEditPass').value = creds.pass;
+        syncFxCheckboxes();
+        renderAdminData();
+        switchAdminTab('users');
+      }
+    }
+
+    function renderAdminData() {
+      document.getElementById('adminStats').innerHTML = `
+        <div class="quiz-item"><div class="badge">Օգտատերեր</div><h2>${users.length}</h2></div>
+        <div class="quiz-item"><div class="badge">Խաղեր և Թեստեր</div><h2>${quizzes.length}</h2></div>
+        <div class="quiz-item"><div class="badge public">Հրապարակված</div><h2>${quizzes.filter(q=>q.visibility==='public').length}</h2></div>
+      `;
+
+      const usersList = document.getElementById('adminUsersList');
+      if (!users.length) {
+        usersList.innerHTML = '<div class="status-msg">Գրանցված օգտատերեր չկան</div>';
+      } else {
+        let tbl = `<table style="width:100%; border-collapse:collapse; background:#fff; border-radius:12px; overflow:hidden;">
+          <thead>
+            <tr style="background:#1e3a8a; color:#fff; text-align:left;">
+              <th style="padding:10px;">Անուն</th>
+              <th style="padding:10px;">Էլ. հասցե</th>
+              <th style="padding:10px;">Գաղտնաբառ</th>
+              <th style="padding:10px;">Գործողություն</th>
+            </tr>
+          </thead><tbody>`;
+        users.forEach((usr, idx) => {
+          tbl += `<tr style="border-bottom:1px solid #e2e8f0;">
+            <td style="padding:10px;">${escapeHtml(usr.name || '')}</td>
+            <td style="padding:10px;">${escapeHtml(usr.email || '')}</td>
+            <td style="padding:10px;">${escapeHtml(usr.pass || '')}</td>
+            <td style="padding:10px;"><button type="button" class="danger" style="padding:4px 10px;" onclick="adminDeleteUser(${idx})">Ջնջել</button></td>
+          </tr>`;
+        });
+        tbl += '</tbody></table>';
+        usersList.innerHTML = tbl;
+      }
+
+      const list = document.getElementById('adminQuizList');
+      list.innerHTML = '';
+      quizzes.forEach(q => {
+        const d = document.createElement('div');
+        d.className = 'quiz-item';
+        d.innerHTML = `
+          <div><span class="badge ${q.mode === 'test' ? 'test' : ''}">${q.mode === 'test' ? 'Թեստ' : 'Խաղ'}</span></div>
+          <strong>${escapeHtml(q.title)}</strong>
+          <div style="display:flex; gap:6px; margin-top:6px;">
+            <button type="button" class="secondary" onclick="openEditor('${q.id}')">✎</button>
+            <button type="button" class="danger" onclick="deleteQuiz('${q.id}')">Ջնջել</button>
+          </div>`;
+        list.appendChild(d);
+      });
+    }
+
+    function adminAddUser() {
+      const name = document.getElementById('adminNewName').value.trim();
+      const username = normalizeUsername(document.getElementById('adminNewUsername').value);
+      const email = normalizeEmail(document.getElementById('adminNewEmail').value);
+      const pass = document.getElementById('adminNewPass').value.trim();
+      if (!name || !email || !pass) { setStatus('adminUserMsg', 'Լրացրեք անունը, էլ. հասցեն և գաղտնաբառը', 'error'); return; }
+      users.push({ name, username: username || email.split('@')[0], email, pass, photo: '', registeredAt: new Date().toLocaleString('hy-AM') });
+      saveData();
+      document.getElementById('adminNewName').value = '';
+      document.getElementById('adminNewUsername').value = '';
+      document.getElementById('adminNewEmail').value = '';
+      document.getElementById('adminNewPass').value = '';
+      setStatus('adminUserMsg', 'Օգտատերն ավելացվեց', 'ok');
+      renderAdminData();
+    }
+
+    function adminDeleteUser(idx) {
+      users.splice(idx, 1);
+      saveData();
+      renderAdminData();
+    }
+
+    function deleteQuiz(id) {
+      quizzes = quizzes.filter(q => q.id !== id);
+      saveData();
+      renderAdminData();
+    }
+
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('join')) {
+      document.getElementById('joinCodeInput').value = params.get('join').trim();
+      showView('home');
+      openNicknameModal();
+    }
+    updateNav();
+  </script>
+</body>
+</html>
